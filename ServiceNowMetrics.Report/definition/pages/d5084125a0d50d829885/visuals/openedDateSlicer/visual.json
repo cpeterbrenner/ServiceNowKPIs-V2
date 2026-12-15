@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "openedDateSlicer",
   "position": {
     "x": 994.00809458046285,
@@ -66,7 +66,7 @@
             "endDate": {
               "expr": {
                 "Literal": {
-                  "Value": "datetime'2026-11-27T00:00:00'"
+                  "Value": "datetime'2026-12-15T00:00:00'"
                 }
               }
             },
@@ -132,7 +132,7 @@
                             },
                             "Right": {
                               "Literal": {
-                                "Value": "datetime'2026-11-28T00:00:00'"
+                                "Value": "datetime'2026-12-16T00:00:00'"
                               }
                             }
                           }

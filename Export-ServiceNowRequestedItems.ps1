@@ -8,6 +8,8 @@
       - Assignment Group = AAES - North America - User IT Workplace (configurable)
       - Updated (sys_updated_on) >= current date - 7 days
       - Opened By is not Guest Guest
+      - Assigned To is one of -AssignedTo, or is empty
+      - Company name does not contain -ExcludeCompanyLike (default BSI); empty Company is kept
 
     Downloads land in -DownloadDir as sc_req_item.csv, are processed into
     Delta + Parquet by scripts/process_servicenow_data.py, then the staging CSV
@@ -27,6 +29,18 @@ param(
     [string]$InstanceUrl = 'https://assaabloy.service-now.com',
 
     [string]$AssignmentGroup = 'AAES - North America - User IT Workplace',
+
+    [string[]]$AssignedTo = @(
+        'Stephanie Lawler'
+        'Marcus Menasce'
+        'Horacio Rodriguez'
+        'Jor-el Taylor'
+        'Jose Gallegos Sanchez'
+        'Billy Staton'
+        'Rodney Woodson'
+    ),
+
+    [string]$ExcludeCompanyLike = 'BSI',
 
     [string]$DownloadDir = 'C:\Users\pebren\Development\ServiceNow-KPI-V2\Data',
 
@@ -106,22 +120,25 @@ $fields = @(
 $instance = $InstanceUrl.TrimEnd('/')
 $repoRoot = $PSScriptRoot
 
+$assignedToClause = (@('assigned_toISEMPTY') + ($AssignedTo | ForEach-Object { "assigned_to.name=$_" })) -join '^OR'
+$companyClause = "companyISEMPTY^ORcompany.nameNOT LIKE$ExcludeCompanyLike"
+
 if ($Mode -eq 'Daily') {
     $updatedOnOrAfter = (Get-Date).Date.AddDays(-7)
     $updatedOnOrAfterStr = $updatedOnOrAfter.ToString('yyyy-MM-dd HH:mm:ss')
     $query = [uri]::EscapeDataString(
-        "assignment_group.name=$AssignmentGroup^sys_updated_on>=$updatedOnOrAfterStr^opened_by.name!=Guest Guest^ORDERBYnumber"
+        "assignment_group.name=$AssignmentGroup^sys_updated_on>=$updatedOnOrAfterStr^opened_by.name!=Guest Guest^$assignedToClause^$companyClause^ORDERBYnumber"
     )
-    Write-Host "Daily filter: assignment_group='$AssignmentGroup'; sys_updated_on >= $updatedOnOrAfterStr; opened_by != Guest Guest"
+    Write-Host "Daily filter: assignment_group='$AssignmentGroup'; sys_updated_on >= $updatedOnOrAfterStr; opened_by != Guest Guest; assigned_to empty or in: $($AssignedTo -join ', '); company not like '$ExcludeCompanyLike'"
 }
 else {
     $currentMonthStart = Get-Date -Year (Get-Date).Year -Month (Get-Date).Month -Day 1 -Hour 0 -Minute 0 -Second 0
     $openedOnOrAfter = $currentMonthStart.AddMonths(-24)
     $openedOnOrAfterStr = $openedOnOrAfter.ToString('yyyy-MM-dd HH:mm:ss')
     $query = [uri]::EscapeDataString(
-        "assignment_group.name=$AssignmentGroup^opened_at>=$openedOnOrAfterStr^opened_by.name!=Guest Guest^ORDERBYnumber"
+        "assignment_group.name=$AssignmentGroup^opened_at>=$openedOnOrAfterStr^opened_by.name!=Guest Guest^$assignedToClause^$companyClause^ORDERBYnumber"
     )
-    Write-Host "Full filter: assignment_group='$AssignmentGroup'; opened_at >= $openedOnOrAfterStr; opened_by != Guest Guest"
+    Write-Host "Full filter: assignment_group='$AssignmentGroup'; opened_at >= $openedOnOrAfterStr; opened_by != Guest Guest; assigned_to empty or in: $($AssignedTo -join ', '); company not like '$ExcludeCompanyLike'"
 }
 
 $exportUrl = "$instance/sc_req_item_list.do?CSV&sysparm_query=$query&sysparm_fields=$($fields -join ',')"
