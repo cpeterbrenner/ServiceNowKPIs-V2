@@ -392,157 +392,203 @@ table ProductivityStaff
 		displayFolder: Agent Performance
 		lineageTag: a5f10001-0001-4001-8001-000000000006
 
-	/// Cell fill for Agent Performance matrix: only the highest (green) and lowest (grey)
-	/// value among employees in the current open-month column. Uses ALL() — not ALLSELECTED() —
-	/// because matrix field-value CF keeps the row filter in a way that collapses ALLSELECTED
-	/// to the current employee (every cell then looks like max=min).
+	/// Matrix CF helper (SQLBI MinMax pattern): 2 = column max, 1 = column min, blank otherwise.
+	/// Rebuilds all employee values in the current Opened Month (keeps month, clears staff/assigned_to).
 	measure 'Tickets Assigned Fill (90d)' =
-			VAR Cur = [Tickets Assigned (90d)]
-			VAR Staff =
-				FILTER (
-					ALL ( ProductivityStaff[EmployeeName] ),
-					NOT ISBLANK ( ProductivityStaff[EmployeeName] )
-						&& ProductivityStaff[EmployeeName] <> ""
-						&& ProductivityStaff[EmployeeName] <> "Other"
+			VAR MonthFilter = VALUES ( incident[Opened Month] )
+			VAR Vals =
+				CALCULATETABLE (
+					ADDCOLUMNS (
+						FILTER (
+							ALL ( ProductivityStaff[EmployeeName] ),
+							NOT ISBLANK ( ProductivityStaff[EmployeeName] )
+								&& ProductivityStaff[EmployeeName] <> ""
+								&& ProductivityStaff[EmployeeName] <> "Other"
+						),
+						"@Val", [Tickets Assigned (90d)]
+					),
+					REMOVEFILTERS ( ProductivityStaff ),
+					REMOVEFILTERS ( incident[assigned_to] ),
+					MonthFilter
 				)
-			VAR Mx = MAXX ( Staff, [Tickets Assigned (90d)] )
-			VAR Mn = MINX ( Staff, [Tickets Assigned (90d)] )
+			VAR MinValue = MINX ( Vals, [@Val] )
+			VAR MaxValue = MAXX ( Vals, [@Val] )
+			VAR CurrentValue = [Tickets Assigned (90d)]
 			RETURN
-				IF (
-					ISBLANK ( Cur ),
-					BLANK (),
-					SWITCH (
-						TRUE (),
-						Cur = Mx, "#70AD47",
-						Cur = Mn, "#B3B3B3",
-						BLANK ()
-					)
+				SWITCH (
+					TRUE (),
+					ISBLANK ( CurrentValue ), BLANK (),
+					ISBLANK ( MaxValue ), BLANK (),
+					CurrentValue = MaxValue && ( ISBLANK ( MinValue ) || CurrentValue <> MinValue ), 2,
+					CurrentValue = MinValue, 1,
+					BLANK ()
 				)
+		formatString: 0
 		displayFolder: Agent Performance
 		lineageTag: a5f10001-0001-4001-8001-000000000011
 
 	measure 'Tickets Closed Fill (90d)' =
-			VAR Cur = [Tickets Closed (90d)]
-			VAR Staff =
-				FILTER (
-					ALL ( ProductivityStaff[EmployeeName] ),
-					NOT ISBLANK ( ProductivityStaff[EmployeeName] )
-						&& ProductivityStaff[EmployeeName] <> ""
-						&& ProductivityStaff[EmployeeName] <> "Other"
+			VAR MonthFilter = VALUES ( incident[Opened Month] )
+			VAR Vals =
+				CALCULATETABLE (
+					ADDCOLUMNS (
+						FILTER (
+							ALL ( ProductivityStaff[EmployeeName] ),
+							NOT ISBLANK ( ProductivityStaff[EmployeeName] )
+								&& ProductivityStaff[EmployeeName] <> ""
+								&& ProductivityStaff[EmployeeName] <> "Other"
+						),
+						"@Val", [Tickets Closed (90d)]
+					),
+					REMOVEFILTERS ( ProductivityStaff ),
+					REMOVEFILTERS ( incident[assigned_to] ),
+					MonthFilter
 				)
-			VAR Mx = MAXX ( Staff, [Tickets Closed (90d)] )
-			VAR Mn = MINX ( Staff, [Tickets Closed (90d)] )
+			VAR MinValue = MINX ( Vals, [@Val] )
+			VAR MaxValue = MAXX ( Vals, [@Val] )
+			VAR CurrentValue = [Tickets Closed (90d)]
 			RETURN
-				IF (
-					ISBLANK ( Cur ),
-					BLANK (),
-					SWITCH (
-						TRUE (),
-						Cur = Mx, "#70AD47",
-						Cur = Mn, "#B3B3B3",
-						BLANK ()
-					)
+				SWITCH (
+					TRUE (),
+					ISBLANK ( CurrentValue ), BLANK (),
+					ISBLANK ( MaxValue ), BLANK (),
+					CurrentValue = MaxValue && ( ISBLANK ( MinValue ) || CurrentValue <> MinValue ), 2,
+					CurrentValue = MinValue, 1,
+					BLANK ()
 				)
+		formatString: 0
 		displayFolder: Agent Performance
 		lineageTag: a5f10001-0001-4001-8001-000000000012
 
 	measure 'Reopen Rate Fill (90d)' =
-			VAR Cur = [Reopen Rate (90d)]
-			VAR Staff =
-				FILTER (
-					ALL ( ProductivityStaff[EmployeeName] ),
-					NOT ISBLANK ( ProductivityStaff[EmployeeName] )
-						&& ProductivityStaff[EmployeeName] <> ""
-						&& ProductivityStaff[EmployeeName] <> "Other"
+			VAR MonthFilter = VALUES ( incident[Opened Month] )
+			VAR Vals =
+				CALCULATETABLE (
+					ADDCOLUMNS (
+						FILTER (
+							ALL ( ProductivityStaff[EmployeeName] ),
+							NOT ISBLANK ( ProductivityStaff[EmployeeName] )
+								&& ProductivityStaff[EmployeeName] <> ""
+								&& ProductivityStaff[EmployeeName] <> "Other"
+						),
+						"@Val", [Reopen Rate (90d)]
+					),
+					REMOVEFILTERS ( ProductivityStaff ),
+					REMOVEFILTERS ( incident[assigned_to] ),
+					MonthFilter
 				)
-			VAR Mx = MAXX ( Staff, [Reopen Rate (90d)] )
-			VAR Mn = MINX ( Staff, [Reopen Rate (90d)] )
+			VAR MinValue = MINX ( Vals, [@Val] )
+			VAR MaxValue = MAXX ( Vals, [@Val] )
+			VAR CurrentValue = [Reopen Rate (90d)]
 			RETURN
-				IF (
-					ISBLANK ( Cur ),
-					BLANK (),
-					SWITCH (
-						TRUE (),
-						Cur = Mx, "#70AD47",
-						Cur = Mn, "#B3B3B3",
-						BLANK ()
-					)
+				SWITCH (
+					TRUE (),
+					ISBLANK ( CurrentValue ), BLANK (),
+					ISBLANK ( MaxValue ), BLANK (),
+					CurrentValue = MaxValue && ( ISBLANK ( MinValue ) || CurrentValue <> MinValue ), 2,
+					CurrentValue = MinValue, 1,
+					BLANK ()
 				)
+		formatString: 0
 		displayFolder: Agent Performance
 		lineageTag: a5f10001-0001-4001-8001-000000000013
 
 	measure 'Time to Complete Hours Fill (90d)' =
-			VAR Cur = [Time to Complete Hours (90d)]
-			VAR Staff =
-				FILTER (
-					ALL ( ProductivityStaff[EmployeeName] ),
-					NOT ISBLANK ( ProductivityStaff[EmployeeName] )
-						&& ProductivityStaff[EmployeeName] <> ""
-						&& ProductivityStaff[EmployeeName] <> "Other"
+			VAR MonthFilter = VALUES ( incident[Opened Month] )
+			VAR Vals =
+				CALCULATETABLE (
+					ADDCOLUMNS (
+						FILTER (
+							ALL ( ProductivityStaff[EmployeeName] ),
+							NOT ISBLANK ( ProductivityStaff[EmployeeName] )
+								&& ProductivityStaff[EmployeeName] <> ""
+								&& ProductivityStaff[EmployeeName] <> "Other"
+						),
+						"@Val", [Time to Complete Hours (90d)]
+					),
+					REMOVEFILTERS ( ProductivityStaff ),
+					REMOVEFILTERS ( incident[assigned_to] ),
+					MonthFilter
 				)
-			VAR Mx = MAXX ( Staff, [Time to Complete Hours (90d)] )
-			VAR Mn = MINX ( Staff, [Time to Complete Hours (90d)] )
+			VAR MinValue = MINX ( Vals, [@Val] )
+			VAR MaxValue = MAXX ( Vals, [@Val] )
+			VAR CurrentValue = [Time to Complete Hours (90d)]
 			RETURN
-				IF (
-					ISBLANK ( Cur ),
-					BLANK (),
-					SWITCH (
-						TRUE (),
-						Cur = Mx, "#70AD47",
-						Cur = Mn, "#B3B3B3",
-						BLANK ()
-					)
+				SWITCH (
+					TRUE (),
+					ISBLANK ( CurrentValue ), BLANK (),
+					ISBLANK ( MaxValue ), BLANK (),
+					CurrentValue = MaxValue && ( ISBLANK ( MinValue ) || CurrentValue <> MinValue ), 2,
+					CurrentValue = MinValue, 1,
+					BLANK ()
 				)
+		formatString: 0
 		displayFolder: Agent Performance
 		lineageTag: a5f10001-0001-4001-8001-000000000014
 
 	measure 'Share of Tickets Worked Fill (90d)' =
-			VAR Cur = [Share of Tickets Worked (90d)]
-			VAR Staff =
-				FILTER (
-					ALL ( ProductivityStaff[EmployeeName] ),
-					NOT ISBLANK ( ProductivityStaff[EmployeeName] )
-						&& ProductivityStaff[EmployeeName] <> ""
-						&& ProductivityStaff[EmployeeName] <> "Other"
+			VAR MonthFilter = VALUES ( incident[Opened Month] )
+			VAR Vals =
+				CALCULATETABLE (
+					ADDCOLUMNS (
+						FILTER (
+							ALL ( ProductivityStaff[EmployeeName] ),
+							NOT ISBLANK ( ProductivityStaff[EmployeeName] )
+								&& ProductivityStaff[EmployeeName] <> ""
+								&& ProductivityStaff[EmployeeName] <> "Other"
+						),
+						"@Val", [Share of Tickets Worked (90d)]
+					),
+					REMOVEFILTERS ( ProductivityStaff ),
+					REMOVEFILTERS ( incident[assigned_to] ),
+					MonthFilter
 				)
-			VAR Mx = MAXX ( Staff, [Share of Tickets Worked (90d)] )
-			VAR Mn = MINX ( Staff, [Share of Tickets Worked (90d)] )
+			VAR MinValue = MINX ( Vals, [@Val] )
+			VAR MaxValue = MAXX ( Vals, [@Val] )
+			VAR CurrentValue = [Share of Tickets Worked (90d)]
 			RETURN
-				IF (
-					ISBLANK ( Cur ),
-					BLANK (),
-					SWITCH (
-						TRUE (),
-						Cur = Mx, "#70AD47",
-						Cur = Mn, "#B3B3B3",
-						BLANK ()
-					)
+				SWITCH (
+					TRUE (),
+					ISBLANK ( CurrentValue ), BLANK (),
+					ISBLANK ( MaxValue ), BLANK (),
+					CurrentValue = MaxValue && ( ISBLANK ( MinValue ) || CurrentValue <> MinValue ), 2,
+					CurrentValue = MinValue, 1,
+					BLANK ()
 				)
+		formatString: 0
 		displayFolder: Agent Performance
 		lineageTag: a5f10001-0001-4001-8001-000000000015
 
 	measure 'Share of Tickets Completed Fill (90d)' =
-			VAR Cur = [Share of Tickets Completed (90d)]
-			VAR Staff =
-				FILTER (
-					ALL ( ProductivityStaff[EmployeeName] ),
-					NOT ISBLANK ( ProductivityStaff[EmployeeName] )
-						&& ProductivityStaff[EmployeeName] <> ""
-						&& ProductivityStaff[EmployeeName] <> "Other"
+			VAR MonthFilter = VALUES ( incident[Opened Month] )
+			VAR Vals =
+				CALCULATETABLE (
+					ADDCOLUMNS (
+						FILTER (
+							ALL ( ProductivityStaff[EmployeeName] ),
+							NOT ISBLANK ( ProductivityStaff[EmployeeName] )
+								&& ProductivityStaff[EmployeeName] <> ""
+								&& ProductivityStaff[EmployeeName] <> "Other"
+						),
+						"@Val", [Share of Tickets Completed (90d)]
+					),
+					REMOVEFILTERS ( ProductivityStaff ),
+					REMOVEFILTERS ( incident[assigned_to] ),
+					MonthFilter
 				)
-			VAR Mx = MAXX ( Staff, [Share of Tickets Completed (90d)] )
-			VAR Mn = MINX ( Staff, [Share of Tickets Completed (90d)] )
+			VAR MinValue = MINX ( Vals, [@Val] )
+			VAR MaxValue = MAXX ( Vals, [@Val] )
+			VAR CurrentValue = [Share of Tickets Completed (90d)]
 			RETURN
-				IF (
-					ISBLANK ( Cur ),
-					BLANK (),
-					SWITCH (
-						TRUE (),
-						Cur = Mx, "#70AD47",
-						Cur = Mn, "#B3B3B3",
-						BLANK ()
-					)
+				SWITCH (
+					TRUE (),
+					ISBLANK ( CurrentValue ), BLANK (),
+					ISBLANK ( MaxValue ), BLANK (),
+					CurrentValue = MaxValue && ( ISBLANK ( MinValue ) || CurrentValue <> MinValue ), 2,
+					CurrentValue = MinValue, 1,
+					BLANK ()
 				)
+		formatString: 0
 		displayFolder: Agent Performance
 		lineageTag: a5f10001-0001-4001-8001-000000000016
 
