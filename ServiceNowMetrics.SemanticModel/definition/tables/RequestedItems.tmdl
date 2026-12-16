@@ -554,9 +554,12 @@ table RequestedItems
 				  #"Kept export columns" = Table.SelectColumns(#"Added missing columns", ExpectedColumns),
 				  ExistingTypeMap = List.Select(TypeMap, each List.Contains(Table.ColumnNames(#"Kept export columns"), _{0})),
 				  #"Changed column type" = Table.TransformColumnTypes(#"Kept export columns", ExistingTypeMap),
-				  #"Excluded Guest Guest" = Table.SelectRows(#"Changed column type", each [opened_by] <> "Guest Guest")
+				  #"Excluded Guest Guest" = Table.SelectRows(#"Changed column type", each [opened_by] <> "Guest Guest"),
+				  WorkplaceStaff = {"Stephanie Lawler", "Marcus Menasce", "Horacio Rodriguez", "Jor-el Taylor", "Jose Gallegos Sanchez", "Billy Staton", "Rodney Woodson"},
+				  #"Kept Workplace Staff Or Unassigned" = Table.SelectRows(#"Excluded Guest Guest", each [assigned_to] = null or [assigned_to] = "" or List.Contains(WorkplaceStaff, [assigned_to])),
+				  #"Excluded BSI Companies" = Table.SelectRows(#"Kept Workplace Staff Or Unassigned", each [company] = null or [company] = "" or not Text.Contains(Text.Upper(Text.From([company])), "BSI"))
 				in
-				  #"Excluded Guest Guest"
+				  #"Excluded BSI Companies"
 
 	annotation PBI_ResultType = Table
 
