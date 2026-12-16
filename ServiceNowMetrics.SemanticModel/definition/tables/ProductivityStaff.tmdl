@@ -309,13 +309,13 @@ table ProductivityStaff
 			VAR WindowEnd = TODAY()
 			VAR StaffName = SELECTEDVALUE(ProductivityStaff[EmployeeName])
 			VAR AssignedCount = [Tickets Assigned (90d)]
-			VAR AllOpenedInWindow =
+			VAR AllOpenedInMonth =
 				CALCULATE(
 					COUNTROWS(incident),
-					REMOVEFILTERS(ProductivityStaff),
-					REMOVEFILTERS(incident[assigned_to]),
+					ALL(ProductivityStaff),
+					ALL(incident[assigned_to]),
 					FILTER(
-						VALUES(incident[opened_at]),
+						ALL(incident[opened_at]),
 						incident[opened_at] >= WindowStart
 							&& incident[opened_at] <= WindowEnd
 					)
@@ -324,7 +324,7 @@ table ProductivityStaff
 				IF(
 					ISBLANK(StaffName) || StaffName = "" || StaffName = "Other",
 					BLANK(),
-					DIVIDE(AssignedCount, AllOpenedInWindow)
+					DIVIDE(AssignedCount, AllOpenedInMonth)
 				)
 		formatString: 0.0%
 		displayFolder: Agent Performance
@@ -335,13 +335,13 @@ table ProductivityStaff
 			VAR WindowEnd = TODAY()
 			VAR StaffName = SELECTEDVALUE(ProductivityStaff[EmployeeName])
 			VAR ClosedCount = [Tickets Closed (90d)]
-			VAR AllOpenedInWindow =
+			VAR AllOpenedInMonth =
 				CALCULATE(
 					COUNTROWS(incident),
-					REMOVEFILTERS(ProductivityStaff),
-					REMOVEFILTERS(incident[assigned_to]),
+					ALL(ProductivityStaff),
+					ALL(incident[assigned_to]),
 					FILTER(
-						VALUES(incident[opened_at]),
+						ALL(incident[opened_at]),
 						incident[opened_at] >= WindowStart
 							&& incident[opened_at] <= WindowEnd
 					)
@@ -350,7 +350,7 @@ table ProductivityStaff
 				IF(
 					ISBLANK(StaffName) || StaffName = "" || StaffName = "Other",
 					BLANK(),
-					DIVIDE(ClosedCount, AllOpenedInWindow)
+					DIVIDE(ClosedCount, AllOpenedInMonth)
 				)
 		formatString: 0.0%
 		displayFolder: Agent Performance
