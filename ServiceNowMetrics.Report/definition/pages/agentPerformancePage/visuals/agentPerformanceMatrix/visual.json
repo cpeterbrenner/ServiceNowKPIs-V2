@@ -2,11 +2,11 @@
     "$schema":  "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
     "name":  "agentPerformanceMatrix",
     "position":  {
-                     "x":  16,
-                     "y":  70,
+                     "x":  15.562310030395137,
+                     "y":  70.030395136778125,
                      "z":  1000,
-                     "height":  630,
-                     "width":  1248,
+                     "height":  630.27355623100311,
+                     "width":  1248.8753799392098,
                      "tabOrder":  1000
                  },
     "visual":  {
@@ -111,7 +111,7 @@
                                                                                                      },
                                                                                            "queryRef":  "ProductivityStaff.Time to Complete Hours (90d)",
                                                                                            "nativeQueryRef":  "Time to Complete Hours (90d)",
-                                                                                           "displayName":  "Complete Hrs"
+                                                                                           "displayName":  "Time to Complete (Hrs)"
                                                                                        },
                                                                                        {
                                                                                            "field":  {
@@ -126,7 +126,7 @@
                                                                                                      },
                                                                                            "queryRef":  "ProductivityStaff.Share of Tickets Worked (90d)",
                                                                                            "nativeQueryRef":  "Share of Tickets Worked (90d)",
-                                                                                           "displayName":  "Share Worked"
+                                                                                           "displayName":  "Share of Workload"
                                                                                        },
                                                                                        {
                                                                                            "field":  {
@@ -141,7 +141,7 @@
                                                                                                      },
                                                                                            "queryRef":  "ProductivityStaff.Share of Tickets Completed (90d)",
                                                                                            "nativeQueryRef":  "Share of Tickets Completed (90d)",
-                                                                                           "displayName":  "Share Completed"
+                                                                                           "displayName":  "Share of Workload Completed"
                                                                                        }
                                                                                    ]
                                                                }
@@ -222,6 +222,7 @@
                                                                                                                                                                       {
                                                                                                                                                                           "Condition":  {
                                                                                                                                                                                             "Comparison":  {
+                                                                                                                                                                                                               "ComparisonKind":  0,
                                                                                                                                                                                                                "Left":  {
                                                                                                                                                                                                                             "Measure":  {
                                                                                                                                                                                                                                             "Expression":  {
@@ -236,8 +237,7 @@
                                                                                                                                                                                                                              "Literal":  {
                                                                                                                                                                                                                                              "Value":  "2L"
                                                                                                                                                                                                                                          }
-                                                                                                                                                                                                                         },
-                                                                                                                                                                                                               "ComparisonKind":  0
+                                                                                                                                                                                                                         }
                                                                                                                                                                                                            }
                                                                                                                                                                                         },
                                                                                                                                                                           "Value":  {
@@ -249,6 +249,7 @@
                                                                                                                                                                       {
                                                                                                                                                                           "Condition":  {
                                                                                                                                                                                             "Comparison":  {
+                                                                                                                                                                                                               "ComparisonKind":  0,
                                                                                                                                                                                                                "Left":  {
                                                                                                                                                                                                                             "Measure":  {
                                                                                                                                                                                                                                             "Expression":  {
@@ -263,8 +264,7 @@
                                                                                                                                                                                                                              "Literal":  {
                                                                                                                                                                                                                                              "Value":  "1L"
                                                                                                                                                                                                                                          }
-                                                                                                                                                                                                                         },
-                                                                                                                                                                                                               "ComparisonKind":  0
+                                                                                                                                                                                                                         }
                                                                                                                                                                                                            }
                                                                                                                                                                                         },
                                                                                                                                                                           "Value":  {
@@ -281,14 +281,14 @@
                                                                                        }
                                                                      },
                                                       "selector":  {
-                                                                       "metadata":  "ProductivityStaff.Tickets Assigned (90d)",
                                                                        "data":  [
                                                                                     {
                                                                                         "dataViewWildcard":  {
                                                                                                                  "matchingOption":  1
                                                                                                              }
                                                                                     }
-                                                                                ]
+                                                                                ],
+                                                                       "metadata":  "ProductivityStaff.Tickets Assigned (90d)"
                                                                    }
                                                   },
                                                   {
@@ -302,6 +302,7 @@
                                                                                                                                                                       {
                                                                                                                                                                           "Condition":  {
                                                                                                                                                                                             "Comparison":  {
+                                                                                                                                                                                                               "ComparisonKind":  0,
                                                                                                                                                                                                                "Left":  {
                                                                                                                                                                                                                             "Measure":  {
                                                                                                                                                                                                                                             "Expression":  {
@@ -316,8 +317,7 @@
                                                                                                                                                                                                                              "Literal":  {
                                                                                                                                                                                                                                              "Value":  "2L"
                                                                                                                                                                                                                                          }
-                                                                                                                                                                                                                         },
-                                                                                                                                                                                                               "ComparisonKind":  0
+                                                                                                                                                                                                                         }
                                                                                                                                                                                                            }
                                                                                                                                                                                         },
                                                                                                                                                                           "Value":  {
@@ -329,6 +329,7 @@
                                                                                                                                                                       {
                                                                                                                                                                           "Condition":  {
                                                                                                                                                                                             "Comparison":  {
+                                                                                                                                                                                                               "ComparisonKind":  0,
                                                                                                                                                                                                                "Left":  {
                                                                                                                                                                                                                             "Measure":  {
                                                                                                                                                                                                                                             "Expression":  {
@@ -343,8 +344,7 @@
                                                                                                                                                                                                                              "Literal":  {
                                                                                                                                                                                                                                              "Value":  "1L"
                                                                                                                                                                                                                                          }
-                                                                                                                                                                                                                         },
-                                                                                                                                                                                                               "ComparisonKind":  0
+                                                                                                                                                                                                                         }
                                                                                                                                                                                                            }
                                                                                                                                                                                         },
                                                                                                                                                                           "Value":  {
@@ -361,14 +361,14 @@
                                                                                        }
                                                                      },
                                                       "selector":  {
-                                                                       "metadata":  "ProductivityStaff.Tickets Closed (90d)",
                                                                        "data":  [
                                                                                     {
                                                                                         "dataViewWildcard":  {
                                                                                                                  "matchingOption":  1
                                                                                                              }
                                                                                     }
-                                                                                ]
+                                                                                ],
+                                                                       "metadata":  "ProductivityStaff.Tickets Closed (90d)"
                                                                    }
                                                   },
                                                   {
@@ -382,6 +382,7 @@
                                                                                                                                                                       {
                                                                                                                                                                           "Condition":  {
                                                                                                                                                                                             "Comparison":  {
+                                                                                                                                                                                                               "ComparisonKind":  0,
                                                                                                                                                                                                                "Left":  {
                                                                                                                                                                                                                             "Measure":  {
                                                                                                                                                                                                                                             "Expression":  {
@@ -396,19 +397,19 @@
                                                                                                                                                                                                                              "Literal":  {
                                                                                                                                                                                                                                              "Value":  "2L"
                                                                                                                                                                                                                                          }
-                                                                                                                                                                                                                         },
-                                                                                                                                                                                                               "ComparisonKind":  0
+                                                                                                                                                                                                                         }
                                                                                                                                                                                                            }
                                                                                                                                                                                         },
                                                                                                                                                                           "Value":  {
                                                                                                                                                                                         "Literal":  {
-                                                                                                                                                                                                        "Value":  "\u0027#70AD47\u0027"
+                                                                                                                                                                                                        "Value":  "\u0027#B3B3B3\u0027"
                                                                                                                                                                                                     }
                                                                                                                                                                                     }
                                                                                                                                                                       },
                                                                                                                                                                       {
                                                                                                                                                                           "Condition":  {
                                                                                                                                                                                             "Comparison":  {
+                                                                                                                                                                                                               "ComparisonKind":  0,
                                                                                                                                                                                                                "Left":  {
                                                                                                                                                                                                                             "Measure":  {
                                                                                                                                                                                                                                             "Expression":  {
@@ -423,13 +424,12 @@
                                                                                                                                                                                                                              "Literal":  {
                                                                                                                                                                                                                                              "Value":  "1L"
                                                                                                                                                                                                                                          }
-                                                                                                                                                                                                                         },
-                                                                                                                                                                                                               "ComparisonKind":  0
+                                                                                                                                                                                                                         }
                                                                                                                                                                                                            }
                                                                                                                                                                                         },
                                                                                                                                                                           "Value":  {
                                                                                                                                                                                         "Literal":  {
-                                                                                                                                                                                                        "Value":  "\u0027#B3B3B3\u0027"
+                                                                                                                                                                                                        "Value":  "\u0027#70AD47\u0027"
                                                                                                                                                                                                     }
                                                                                                                                                                                     }
                                                                                                                                                                       }
@@ -441,14 +441,14 @@
                                                                                        }
                                                                      },
                                                       "selector":  {
-                                                                       "metadata":  "ProductivityStaff.Reopen Rate (90d)",
                                                                        "data":  [
                                                                                     {
                                                                                         "dataViewWildcard":  {
                                                                                                                  "matchingOption":  1
                                                                                                              }
                                                                                     }
-                                                                                ]
+                                                                                ],
+                                                                       "metadata":  "ProductivityStaff.Reopen Rate (90d)"
                                                                    }
                                                   },
                                                   {
@@ -462,6 +462,7 @@
                                                                                                                                                                       {
                                                                                                                                                                           "Condition":  {
                                                                                                                                                                                             "Comparison":  {
+                                                                                                                                                                                                               "ComparisonKind":  0,
                                                                                                                                                                                                                "Left":  {
                                                                                                                                                                                                                             "Measure":  {
                                                                                                                                                                                                                                             "Expression":  {
@@ -476,19 +477,19 @@
                                                                                                                                                                                                                              "Literal":  {
                                                                                                                                                                                                                                              "Value":  "2L"
                                                                                                                                                                                                                                          }
-                                                                                                                                                                                                                         },
-                                                                                                                                                                                                               "ComparisonKind":  0
+                                                                                                                                                                                                                         }
                                                                                                                                                                                                            }
                                                                                                                                                                                         },
                                                                                                                                                                           "Value":  {
                                                                                                                                                                                         "Literal":  {
-                                                                                                                                                                                                        "Value":  "\u0027#70AD47\u0027"
+                                                                                                                                                                                                        "Value":  "\u0027#B3B3B3\u0027"
                                                                                                                                                                                                     }
                                                                                                                                                                                     }
                                                                                                                                                                       },
                                                                                                                                                                       {
                                                                                                                                                                           "Condition":  {
                                                                                                                                                                                             "Comparison":  {
+                                                                                                                                                                                                               "ComparisonKind":  0,
                                                                                                                                                                                                                "Left":  {
                                                                                                                                                                                                                             "Measure":  {
                                                                                                                                                                                                                                             "Expression":  {
@@ -503,13 +504,12 @@
                                                                                                                                                                                                                              "Literal":  {
                                                                                                                                                                                                                                              "Value":  "1L"
                                                                                                                                                                                                                                          }
-                                                                                                                                                                                                                         },
-                                                                                                                                                                                                               "ComparisonKind":  0
+                                                                                                                                                                                                                         }
                                                                                                                                                                                                            }
                                                                                                                                                                                         },
                                                                                                                                                                           "Value":  {
                                                                                                                                                                                         "Literal":  {
-                                                                                                                                                                                                        "Value":  "\u0027#B3B3B3\u0027"
+                                                                                                                                                                                                        "Value":  "\u0027#70AD47\u0027"
                                                                                                                                                                                                     }
                                                                                                                                                                                     }
                                                                                                                                                                       }
@@ -521,14 +521,14 @@
                                                                                        }
                                                                      },
                                                       "selector":  {
-                                                                       "metadata":  "ProductivityStaff.Time to Complete Hours (90d)",
                                                                        "data":  [
                                                                                     {
                                                                                         "dataViewWildcard":  {
                                                                                                                  "matchingOption":  1
                                                                                                              }
                                                                                     }
-                                                                                ]
+                                                                                ],
+                                                                       "metadata":  "ProductivityStaff.Time to Complete Hours (90d)"
                                                                    }
                                                   },
                                                   {
@@ -542,6 +542,7 @@
                                                                                                                                                                       {
                                                                                                                                                                           "Condition":  {
                                                                                                                                                                                             "Comparison":  {
+                                                                                                                                                                                                               "ComparisonKind":  0,
                                                                                                                                                                                                                "Left":  {
                                                                                                                                                                                                                             "Measure":  {
                                                                                                                                                                                                                                             "Expression":  {
@@ -556,8 +557,7 @@
                                                                                                                                                                                                                              "Literal":  {
                                                                                                                                                                                                                                              "Value":  "2L"
                                                                                                                                                                                                                                          }
-                                                                                                                                                                                                                         },
-                                                                                                                                                                                                               "ComparisonKind":  0
+                                                                                                                                                                                                                         }
                                                                                                                                                                                                            }
                                                                                                                                                                                         },
                                                                                                                                                                           "Value":  {
@@ -569,6 +569,7 @@
                                                                                                                                                                       {
                                                                                                                                                                           "Condition":  {
                                                                                                                                                                                             "Comparison":  {
+                                                                                                                                                                                                               "ComparisonKind":  0,
                                                                                                                                                                                                                "Left":  {
                                                                                                                                                                                                                             "Measure":  {
                                                                                                                                                                                                                                             "Expression":  {
@@ -583,8 +584,7 @@
                                                                                                                                                                                                                              "Literal":  {
                                                                                                                                                                                                                                              "Value":  "1L"
                                                                                                                                                                                                                                          }
-                                                                                                                                                                                                                         },
-                                                                                                                                                                                                               "ComparisonKind":  0
+                                                                                                                                                                                                                         }
                                                                                                                                                                                                            }
                                                                                                                                                                                         },
                                                                                                                                                                           "Value":  {
@@ -601,14 +601,14 @@
                                                                                        }
                                                                      },
                                                       "selector":  {
-                                                                       "metadata":  "ProductivityStaff.Share of Tickets Worked (90d)",
                                                                        "data":  [
                                                                                     {
                                                                                         "dataViewWildcard":  {
                                                                                                                  "matchingOption":  1
                                                                                                              }
                                                                                     }
-                                                                                ]
+                                                                                ],
+                                                                       "metadata":  "ProductivityStaff.Share of Tickets Worked (90d)"
                                                                    }
                                                   },
                                                   {
@@ -622,6 +622,7 @@
                                                                                                                                                                       {
                                                                                                                                                                           "Condition":  {
                                                                                                                                                                                             "Comparison":  {
+                                                                                                                                                                                                               "ComparisonKind":  0,
                                                                                                                                                                                                                "Left":  {
                                                                                                                                                                                                                             "Measure":  {
                                                                                                                                                                                                                                             "Expression":  {
@@ -636,8 +637,7 @@
                                                                                                                                                                                                                              "Literal":  {
                                                                                                                                                                                                                                              "Value":  "2L"
                                                                                                                                                                                                                                          }
-                                                                                                                                                                                                                         },
-                                                                                                                                                                                                               "ComparisonKind":  0
+                                                                                                                                                                                                                         }
                                                                                                                                                                                                            }
                                                                                                                                                                                         },
                                                                                                                                                                           "Value":  {
@@ -649,6 +649,7 @@
                                                                                                                                                                       {
                                                                                                                                                                           "Condition":  {
                                                                                                                                                                                             "Comparison":  {
+                                                                                                                                                                                                               "ComparisonKind":  0,
                                                                                                                                                                                                                "Left":  {
                                                                                                                                                                                                                             "Measure":  {
                                                                                                                                                                                                                                             "Expression":  {
@@ -663,8 +664,7 @@
                                                                                                                                                                                                                              "Literal":  {
                                                                                                                                                                                                                                              "Value":  "1L"
                                                                                                                                                                                                                                          }
-                                                                                                                                                                                                                         },
-                                                                                                                                                                                                               "ComparisonKind":  0
+                                                                                                                                                                                                                         }
                                                                                                                                                                                                            }
                                                                                                                                                                                         },
                                                                                                                                                                           "Value":  {
@@ -681,14 +681,14 @@
                                                                                        }
                                                                      },
                                                       "selector":  {
-                                                                       "metadata":  "ProductivityStaff.Share of Tickets Completed (90d)",
                                                                        "data":  [
                                                                                     {
                                                                                         "dataViewWildcard":  {
                                                                                                                  "matchingOption":  1
                                                                                                              }
                                                                                     }
-                                                                                ]
+                                                                                ],
+                                                                       "metadata":  "ProductivityStaff.Share of Tickets Completed (90d)"
                                                                    }
                                                   }
                                               ],
@@ -727,7 +727,7 @@
                                                                                        "text":  {
                                                                                                     "expr":  {
                                                                                                                  "Literal":  {
-                                                                                                                                 "Value":  "\u0027Only column high (green) and low (grey) cells are filled\u0027"
+                                                                                                                                 "Value":  "\u0027Green = better for the measure (high for volume/share; low for reopen \u0026 time to complete)\u0027"
                                                                                                                              }
                                                                                                              }
                                                                                                 },
