@@ -2,11 +2,11 @@
     "$schema":  "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.10.0/schema.json",
     "name":  "completeByMonthChart",
     "position":  {
-                     "x":  650,
+                     "x":  440,
                      "y":  392,
                      "z":  2004,
                      "height":  250,
-                     "width":  610,
+                     "width":  408,
                      "tabOrder":  2004
                  },
     "visual":  {

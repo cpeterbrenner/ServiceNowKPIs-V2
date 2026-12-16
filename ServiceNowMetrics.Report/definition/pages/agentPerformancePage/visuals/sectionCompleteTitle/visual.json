@@ -2,11 +2,11 @@
     "$schema":  "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.10.0/schema.json",
     "name":  "sectionCompleteTitle",
     "position":  {
-                     "x":  650,
+                     "x":  440,
                      "y":  360,
                      "z":  3004,
                      "height":  28,
-                     "width":  610,
+                     "width":  408,
                      "tabOrder":  3004
                  },
     "visual":  {
@@ -19,7 +19,7 @@
                                                                                              {
                                                                                                  "textRuns":  [
                                                                                                                   {
-                                                                                                                      "value":  "Time to Complete (Business Hours)",
+                                                                                                                      "value":  "Time to Complete (Hours)",
                                                                                                                       "textStyle":  {
                                                                                                                                         "fontFamily":  "Segoe UI Semibold",
                                                                                                                                         "fontSize":  "11pt",

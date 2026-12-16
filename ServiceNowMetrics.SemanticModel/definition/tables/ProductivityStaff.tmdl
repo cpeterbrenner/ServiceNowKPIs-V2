@@ -330,6 +330,32 @@ table ProductivityStaff
 		displayFolder: Agent Performance
 		lineageTag: a5f10001-0001-4001-8001-000000000005
 
+	measure 'Share of Tickets Completed (90d)' =
+			VAR WindowStart = TODAY() - 90
+			VAR WindowEnd = TODAY()
+			VAR StaffName = SELECTEDVALUE(ProductivityStaff[EmployeeName])
+			VAR ClosedCount = [Tickets Closed (90d)]
+			VAR AllOpenedInWindow =
+				CALCULATE(
+					COUNTROWS(incident),
+					REMOVEFILTERS(ProductivityStaff),
+					REMOVEFILTERS(incident[assigned_to]),
+					FILTER(
+						VALUES(incident[opened_at]),
+						incident[opened_at] >= WindowStart
+							&& incident[opened_at] <= WindowEnd
+					)
+				)
+			RETURN
+				IF(
+					ISBLANK(StaffName) || StaffName = "" || StaffName = "Other",
+					BLANK(),
+					DIVIDE(ClosedCount, AllOpenedInWindow)
+				)
+		formatString: 0.0%
+		displayFolder: Agent Performance
+		lineageTag: a5f10001-0001-4001-8001-000000000006
+
 	column EmployeeName
 		dataType: string
 		lineageTag: a4b8c2d1-6e3f-4a91-b2c8-9d1e5f7a3b05
