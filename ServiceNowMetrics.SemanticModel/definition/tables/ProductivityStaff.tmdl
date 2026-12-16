@@ -172,6 +172,138 @@ table ProductivityStaff
 		displayFolder: Productivity
 		lineageTag: f8a3b2c1-0001-4001-8001-000000000003
 
+	measure 'Tickets Assigned (90d)' =
+			VAR WindowStart = TODAY() - 90
+			VAR WindowEnd = TODAY()
+			VAR StaffName = SELECTEDVALUE(ProductivityStaff[EmployeeName])
+			RETURN
+				IF(
+					ISBLANK(StaffName) || StaffName = "" || StaffName = "Other",
+					BLANK(),
+					CALCULATE(
+						COUNTROWS(incident),
+						REMOVEFILTERS(ProductivityStaff),
+						REMOVEFILTERS(incident[assigned_to]),
+						TREATAS({StaffName}, incident[assigned_to]),
+						FILTER(
+							VALUES(incident[opened_at]),
+							incident[opened_at] >= WindowStart
+								&& incident[opened_at] <= WindowEnd
+						)
+					)
+				)
+		formatString: #,0
+		displayFolder: Agent Performance
+		lineageTag: a5f10001-0001-4001-8001-000000000001
+
+	measure 'Tickets Closed (90d)' =
+			VAR WindowStart = TODAY() - 90
+			VAR WindowEnd = TODAY()
+			VAR StaffName = SELECTEDVALUE(ProductivityStaff[EmployeeName])
+			RETURN
+				IF(
+					ISBLANK(StaffName) || StaffName = "" || StaffName = "Other",
+					BLANK(),
+					CALCULATE(
+						COUNTROWS(incident),
+						REMOVEFILTERS(ProductivityStaff),
+						REMOVEFILTERS(incident[assigned_to]),
+						TREATAS({StaffName}, incident[assigned_to]),
+						FILTER(
+							VALUES(incident[opened_at]),
+							incident[opened_at] >= WindowStart
+								&& incident[opened_at] <= WindowEnd
+						),
+						FILTER(
+							incident,
+							(
+								NOT(ISBLANK(incident[resolved_at]))
+									&& incident[resolved_at] >= WindowStart
+									&& incident[resolved_at] <= WindowEnd
+							)
+								|| (
+									NOT(ISBLANK(incident[closed_at]))
+										&& incident[closed_at] >= WindowStart
+										&& incident[closed_at] <= WindowEnd
+								)
+						)
+					)
+				)
+		formatString: #,0
+		displayFolder: Agent Performance
+		lineageTag: a5f10001-0001-4001-8001-000000000002
+
+	measure 'Reopen Rate (90d)' =
+			VAR WindowStart = TODAY() - 90
+			VAR WindowEnd = TODAY()
+			VAR StaffName = SELECTEDVALUE(ProductivityStaff[EmployeeName])
+			VAR AssignedCount = [Tickets Assigned (90d)]
+			VAR ReopenedCount =
+				IF(
+					ISBLANK(StaffName) || StaffName = "" || StaffName = "Other",
+					BLANK(),
+					CALCULATE(
+						COUNTROWS(incident),
+						REMOVEFILTERS(ProductivityStaff),
+						REMOVEFILTERS(incident[assigned_to]),
+						TREATAS({StaffName}, incident[assigned_to]),
+						FILTER(
+							VALUES(incident[opened_at]),
+							incident[opened_at] >= WindowStart
+								&& incident[opened_at] <= WindowEnd
+						),
+						FILTER(
+							incident,
+							COALESCE(incident[reopen_count], 0) > 0
+								|| NOT(ISBLANK(incident[reopened_time]))
+						)
+					)
+				)
+			RETURN
+				DIVIDE(ReopenedCount, AssignedCount)
+		formatString: 0.0%
+		displayFolder: Agent Performance
+		lineageTag: a5f10001-0001-4001-8001-000000000003
+
+	measure 'Time to Complete Hours (90d)' =
+			VAR WindowStart = TODAY() - 90
+			VAR WindowEnd = TODAY()
+			VAR StaffName = SELECTEDVALUE(ProductivityStaff[EmployeeName])
+			VAR AvgBusinessSeconds =
+				IF(
+					ISBLANK(StaffName) || StaffName = "" || StaffName = "Other",
+					BLANK(),
+					CALCULATE(
+						AVERAGE(incident[business_duration]),
+						REMOVEFILTERS(ProductivityStaff),
+						REMOVEFILTERS(incident[assigned_to]),
+						TREATAS({StaffName}, incident[assigned_to]),
+						FILTER(
+							VALUES(incident[opened_at]),
+							incident[opened_at] >= WindowStart
+								&& incident[opened_at] <= WindowEnd
+						),
+						FILTER(
+							incident,
+							(
+								NOT(ISBLANK(incident[resolved_at]))
+									&& incident[resolved_at] >= WindowStart
+									&& incident[resolved_at] <= WindowEnd
+							)
+								|| (
+									NOT(ISBLANK(incident[closed_at]))
+										&& incident[closed_at] >= WindowStart
+										&& incident[closed_at] <= WindowEnd
+								)
+						)
+					)
+				)
+			RETURN
+				DIVIDE(AvgBusinessSeconds, 3600)
+		formatString: #,0.0
+		displayFolder: Agent Performance
+		lineageTag: a5f10001-0001-4001-8001-000000000004
+
 	column EmployeeName
 		dataType: string
 		lineageTag: a4b8c2d1-6e3f-4a91-b2c8-9d1e5f7a3b05
