@@ -392,6 +392,23 @@ table ProductivityStaff
 		displayFolder: Agent Performance
 		lineageTag: a5f10001-0001-4001-8001-000000000006
 
+	measure 'Selected Agent Metric' =
+			VAR Metric = SELECTEDVALUE(AgentPerformanceMetric[MetricName], "Tickets Assigned")
+			RETURN
+				SWITCH(
+					Metric,
+					"Tickets Assigned", [Tickets Assigned (90d)],
+					"Tickets Closed", [Tickets Closed (90d)],
+					"Reopen Rate", [Reopen Rate (90d)],
+					"Time to Complete Hours", [Time to Complete Hours (90d)],
+					"Share of Tickets Worked", [Share of Tickets Worked (90d)],
+					"Share of Tickets Completed", [Share of Tickets Completed (90d)],
+					BLANK()
+				)
+		formatString: #,0.##
+		displayFolder: Agent Performance
+		lineageTag: a5f10001-0001-4001-8001-000000000007
+
 	/// Matrix CF helper (SQLBI MinMax pattern): 2 = column max, 1 = column min, blank otherwise.
 	/// Rebuilds all employee values in the current Opened Month (keeps month, clears staff/assigned_to).
 	measure 'Tickets Assigned Fill (90d)' =
@@ -477,15 +494,18 @@ table ProductivityStaff
 					REMOVEFILTERS ( incident[assigned_to] ),
 					MonthFilter
 				)
-			VAR MinValue = MINX ( Vals, [@Val] )
-			VAR MaxValue = MAXX ( Vals, [@Val] )
+			VAR NonBlankVals = FILTER ( Vals, NOT ISBLANK ( [@Val] ) )
+			VAR NonBlankCount = COUNTROWS ( NonBlankVals )
+			VAR MinValue = MINX ( NonBlankVals, [@Val] )
+			VAR MaxValue = MAXX ( NonBlankVals, [@Val] )
 			VAR CurrentValue = [Reopen Rate (90d)]
 			RETURN
 				SWITCH (
 					TRUE (),
 					ISBLANK ( CurrentValue ), BLANK (),
+					ISBLANK ( NonBlankCount ) || NonBlankCount < 2, BLANK (),
 					ISBLANK ( MaxValue ), BLANK (),
-					CurrentValue = MaxValue && ( ISBLANK ( MinValue ) || CurrentValue <> MinValue ), 2,
+					CurrentValue = MaxValue && CurrentValue <> MinValue, 2,
 					CurrentValue = MinValue, 1,
 					BLANK ()
 				)
@@ -591,23 +611,6 @@ table ProductivityStaff
 		formatString: 0
 		displayFolder: Agent Performance
 		lineageTag: a5f10001-0001-4001-8001-000000000016
-
-	measure 'Selected Agent Metric' =
-			VAR Metric = SELECTEDVALUE(AgentPerformanceMetric[MetricName], "Tickets Assigned")
-			RETURN
-				SWITCH(
-					Metric,
-					"Tickets Assigned", [Tickets Assigned (90d)],
-					"Tickets Closed", [Tickets Closed (90d)],
-					"Reopen Rate", [Reopen Rate (90d)],
-					"Time to Complete Hours", [Time to Complete Hours (90d)],
-					"Share of Tickets Worked", [Share of Tickets Worked (90d)],
-					"Share of Tickets Completed", [Share of Tickets Completed (90d)],
-					BLANK()
-				)
-		formatString: #,0.##
-		displayFolder: Agent Performance
-		lineageTag: a5f10001-0001-4001-8001-000000000007
 
 	column EmployeeName
 		dataType: string
