@@ -175,7 +175,14 @@
                                                                                                                            "Value":  "10D"
                                                                                                                        }
                                                                                                        }
-                                                                                          }
+                                                                                          },
+                                                                             "bold":  {
+                                                                                          "expr":  {
+                                                                                                       "Literal":  {
+                                                                                                                       "Value":  "true"
+                                                                                                                   }
+                                                                                                   }
+                                                                                      }
                                                                          }
                                                       }
                                                   ],
@@ -195,7 +202,21 @@
                                                                                                                                          "Value":  "true"
                                                                                                                                      }
                                                                                                                      }
-                                                                                                        }
+                                                                                                        },
+                                                                                "bold":  {
+                                                                                             "expr":  {
+                                                                                                          "Literal":  {
+                                                                                                                          "Value":  "true"
+                                                                                                                      }
+                                                                                                      }
+                                                                                         },
+                                                                                "alignment":  {
+                                                                                                  "expr":  {
+                                                                                                               "Literal":  {
+                                                                                                                               "Value":  "\u0027Center\u0027"
+                                                                                                                           }
+                                                                                                           }
+                                                                                              }
                                                                             }
                                                          }
                                                      ],
@@ -208,7 +229,14 @@
                                                                                                                        "Value":  "9D"
                                                                                                                    }
                                                                                                    }
-                                                                                      }
+                                                                                      },
+                                                                         "alignment":  {
+                                                                                           "expr":  {
+                                                                                                        "Literal":  {
+                                                                                                                        "Value":  "\u0027Center\u0027"
+                                                                                                                    }
+                                                                                                    }
+                                                                                       }
                                                                      }
                                                   },
                                                   {
@@ -284,7 +312,7 @@
                                                                        "data":  [
                                                                                     {
                                                                                         "dataViewWildcard":  {
-                                                                                                                 "matchingOption":  1
+                                                                                                                 "matchingOption":  0
                                                                                                              }
                                                                                     }
                                                                                 ],
@@ -364,7 +392,7 @@
                                                                        "data":  [
                                                                                     {
                                                                                         "dataViewWildcard":  {
-                                                                                                                 "matchingOption":  1
+                                                                                                                 "matchingOption":  0
                                                                                                              }
                                                                                     }
                                                                                 ],
@@ -444,7 +472,7 @@
                                                                        "data":  [
                                                                                     {
                                                                                         "dataViewWildcard":  {
-                                                                                                                 "matchingOption":  1
+                                                                                                                 "matchingOption":  0
                                                                                                              }
                                                                                     }
                                                                                 ],
@@ -524,7 +552,7 @@
                                                                        "data":  [
                                                                                     {
                                                                                         "dataViewWildcard":  {
-                                                                                                                 "matchingOption":  1
+                                                                                                                 "matchingOption":  0
                                                                                                              }
                                                                                     }
                                                                                 ],
@@ -604,7 +632,7 @@
                                                                        "data":  [
                                                                                     {
                                                                                         "dataViewWildcard":  {
-                                                                                                                 "matchingOption":  1
+                                                                                                                 "matchingOption":  0
                                                                                                              }
                                                                                     }
                                                                                 ],
@@ -684,7 +712,7 @@
                                                                        "data":  [
                                                                                     {
                                                                                         "dataViewWildcard":  {
-                                                                                                                 "matchingOption":  1
+                                                                                                                 "matchingOption":  0
                                                                                                              }
                                                                                     }
                                                                                 ],
@@ -711,7 +739,274 @@
                                                                                           }
                                                                    }
                                                 }
-                                            ]
+                                            ],
+                                   "subTotals":  [
+                                                     {
+                                                         "properties":  {
+                                                                            "rowSubtotals":  {
+                                                                                                 "expr":  {
+                                                                                                              "Literal":  {
+                                                                                                                              "Value":  "true"
+                                                                                                                          }
+                                                                                                          }
+                                                                                             },
+                                                                            "columnSubtotals":  {
+                                                                                                    "expr":  {
+                                                                                                                 "Literal":  {
+                                                                                                                                 "Value":  "true"
+                                                                                                                             }
+                                                                                                             }
+                                                                                                }
+                                                                        }
+                                                     }
+                                                 ],
+                                   "columnFormatting":  [
+                                                            {
+                                                                "properties":  {
+                                                                                   "styleHeader":  {
+                                                                                                       "expr":  {
+                                                                                                                    "Literal":  {
+                                                                                                                                    "Value":  "true"
+                                                                                                                                }
+                                                                                                                }
+                                                                                                   },
+                                                                                   "styleValues":  {
+                                                                                                       "expr":  {
+                                                                                                                    "Literal":  {
+                                                                                                                                    "Value":  "true"
+                                                                                                                                }
+                                                                                                                }
+                                                                                                   },
+                                                                                   "alignment":  {
+                                                                                                     "expr":  {
+                                                                                                                  "Literal":  {
+                                                                                                                                  "Value":  "\u0027Center\u0027"
+                                                                                                                              }
+                                                                                                              }
+                                                                                                 },
+                                                                                   "styleTotal":  {
+                                                                                                      "expr":  {
+                                                                                                                   "Literal":  {
+                                                                                                                                   "Value":  "true"
+                                                                                                                               }
+                                                                                                               }
+                                                                                                  }
+                                                                               },
+                                                                "selector":  {
+                                                                                 "metadata":  "ProductivityStaff.Tickets Assigned (90d)"
+                                                                             }
+                                                            },
+                                                            {
+                                                                "properties":  {
+                                                                                   "styleHeader":  {
+                                                                                                       "expr":  {
+                                                                                                                    "Literal":  {
+                                                                                                                                    "Value":  "true"
+                                                                                                                                }
+                                                                                                                }
+                                                                                                   },
+                                                                                   "styleValues":  {
+                                                                                                       "expr":  {
+                                                                                                                    "Literal":  {
+                                                                                                                                    "Value":  "true"
+                                                                                                                                }
+                                                                                                                }
+                                                                                                   },
+                                                                                   "alignment":  {
+                                                                                                     "expr":  {
+                                                                                                                  "Literal":  {
+                                                                                                                                  "Value":  "\u0027Center\u0027"
+                                                                                                                              }
+                                                                                                              }
+                                                                                                 },
+                                                                                   "styleTotal":  {
+                                                                                                      "expr":  {
+                                                                                                                   "Literal":  {
+                                                                                                                                   "Value":  "true"
+                                                                                                                               }
+                                                                                                               }
+                                                                                                  }
+                                                                               },
+                                                                "selector":  {
+                                                                                 "metadata":  "ProductivityStaff.Tickets Closed (90d)"
+                                                                             }
+                                                            },
+                                                            {
+                                                                "properties":  {
+                                                                                   "styleHeader":  {
+                                                                                                       "expr":  {
+                                                                                                                    "Literal":  {
+                                                                                                                                    "Value":  "true"
+                                                                                                                                }
+                                                                                                                }
+                                                                                                   },
+                                                                                   "styleValues":  {
+                                                                                                       "expr":  {
+                                                                                                                    "Literal":  {
+                                                                                                                                    "Value":  "true"
+                                                                                                                                }
+                                                                                                                }
+                                                                                                   },
+                                                                                   "alignment":  {
+                                                                                                     "expr":  {
+                                                                                                                  "Literal":  {
+                                                                                                                                  "Value":  "\u0027Center\u0027"
+                                                                                                                              }
+                                                                                                              }
+                                                                                                 },
+                                                                                   "styleTotal":  {
+                                                                                                      "expr":  {
+                                                                                                                   "Literal":  {
+                                                                                                                                   "Value":  "true"
+                                                                                                                               }
+                                                                                                               }
+                                                                                                  }
+                                                                               },
+                                                                "selector":  {
+                                                                                 "metadata":  "ProductivityStaff.Reopen Rate (90d)"
+                                                                             }
+                                                            },
+                                                            {
+                                                                "properties":  {
+                                                                                   "styleHeader":  {
+                                                                                                       "expr":  {
+                                                                                                                    "Literal":  {
+                                                                                                                                    "Value":  "true"
+                                                                                                                                }
+                                                                                                                }
+                                                                                                   },
+                                                                                   "styleValues":  {
+                                                                                                       "expr":  {
+                                                                                                                    "Literal":  {
+                                                                                                                                    "Value":  "true"
+                                                                                                                                }
+                                                                                                                }
+                                                                                                   },
+                                                                                   "alignment":  {
+                                                                                                     "expr":  {
+                                                                                                                  "Literal":  {
+                                                                                                                                  "Value":  "\u0027Center\u0027"
+                                                                                                                              }
+                                                                                                              }
+                                                                                                 },
+                                                                                   "styleTotal":  {
+                                                                                                      "expr":  {
+                                                                                                                   "Literal":  {
+                                                                                                                                   "Value":  "true"
+                                                                                                                               }
+                                                                                                               }
+                                                                                                  }
+                                                                               },
+                                                                "selector":  {
+                                                                                 "metadata":  "ProductivityStaff.Time to Complete Hours (90d)"
+                                                                             }
+                                                            },
+                                                            {
+                                                                "properties":  {
+                                                                                   "styleHeader":  {
+                                                                                                       "expr":  {
+                                                                                                                    "Literal":  {
+                                                                                                                                    "Value":  "true"
+                                                                                                                                }
+                                                                                                                }
+                                                                                                   },
+                                                                                   "styleValues":  {
+                                                                                                       "expr":  {
+                                                                                                                    "Literal":  {
+                                                                                                                                    "Value":  "true"
+                                                                                                                                }
+                                                                                                                }
+                                                                                                   },
+                                                                                   "alignment":  {
+                                                                                                     "expr":  {
+                                                                                                                  "Literal":  {
+                                                                                                                                  "Value":  "\u0027Center\u0027"
+                                                                                                                              }
+                                                                                                              }
+                                                                                                 },
+                                                                                   "styleTotal":  {
+                                                                                                      "expr":  {
+                                                                                                                   "Literal":  {
+                                                                                                                                   "Value":  "true"
+                                                                                                                               }
+                                                                                                               }
+                                                                                                  }
+                                                                               },
+                                                                "selector":  {
+                                                                                 "metadata":  "ProductivityStaff.Share of Tickets Worked (90d)"
+                                                                             }
+                                                            },
+                                                            {
+                                                                "properties":  {
+                                                                                   "styleHeader":  {
+                                                                                                       "expr":  {
+                                                                                                                    "Literal":  {
+                                                                                                                                    "Value":  "true"
+                                                                                                                                }
+                                                                                                                }
+                                                                                                   },
+                                                                                   "styleValues":  {
+                                                                                                       "expr":  {
+                                                                                                                    "Literal":  {
+                                                                                                                                    "Value":  "true"
+                                                                                                                                }
+                                                                                                                }
+                                                                                                   },
+                                                                                   "alignment":  {
+                                                                                                     "expr":  {
+                                                                                                                  "Literal":  {
+                                                                                                                                  "Value":  "\u0027Center\u0027"
+                                                                                                                              }
+                                                                                                              }
+                                                                                                 },
+                                                                                   "styleTotal":  {
+                                                                                                      "expr":  {
+                                                                                                                   "Literal":  {
+                                                                                                                                   "Value":  "true"
+                                                                                                                               }
+                                                                                                               }
+                                                                                                  }
+                                                                               },
+                                                                "selector":  {
+                                                                                 "metadata":  "ProductivityStaff.Share of Tickets Completed (90d)"
+                                                                             }
+                                                            },
+                                                            {
+                                                                "properties":  {
+                                                                                   "styleHeader":  {
+                                                                                                       "expr":  {
+                                                                                                                    "Literal":  {
+                                                                                                                                    "Value":  "true"
+                                                                                                                                }
+                                                                                                                }
+                                                                                                   },
+                                                                                   "styleValues":  {
+                                                                                                       "expr":  {
+                                                                                                                    "Literal":  {
+                                                                                                                                    "Value":  "true"
+                                                                                                                                }
+                                                                                                                }
+                                                                                                   },
+                                                                                   "alignment":  {
+                                                                                                     "expr":  {
+                                                                                                                  "Literal":  {
+                                                                                                                                  "Value":  "\u0027Center\u0027"
+                                                                                                                              }
+                                                                                                              }
+                                                                                                 },
+                                                                                   "styleTotal":  {
+                                                                                                      "expr":  {
+                                                                                                                   "Literal":  {
+                                                                                                                                   "Value":  "true"
+                                                                                                                               }
+                                                                                                               }
+                                                                                                  }
+                                                                               },
+                                                                "selector":  {
+                                                                                 "metadata":  "incident.Opened Month"
+                                                                             }
+                                                            }
+                                                        ]
                                },
                    "visualContainerObjects":  {
                                                   "title":  [
