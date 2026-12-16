@@ -1,0 +1,941 @@
+{
+    "$schema":  "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+    "name":  "agentPerformanceMatrix",
+    "position":  {
+                     "x":  15.562310030395137,
+                     "y":  70.030395136778125,
+                     "z":  1000,
+                     "height":  630.27355623100311,
+                     "width":  1248.8753799392098,
+                     "tabOrder":  1000
+                 },
+    "visual":  {
+                   "visualType":  "pivotTable",
+                   "query":  {
+                                 "queryState":  {
+                                                    "Columns":  {
+                                                                    "projections":  [
+                                                                                        {
+                                                                                            "field":  {
+                                                                                                          "Column":  {
+                                                                                                                         "Expression":  {
+                                                                                                                                            "SourceRef":  {
+                                                                                                                                                              "Entity":  "incident"
+                                                                                                                                                          }
+                                                                                                                                        },
+                                                                                                                         "Property":  "Opened Month"
+                                                                                                                     }
+                                                                                                      },
+                                                                                            "queryRef":  "incident.Opened Month",
+                                                                                            "nativeQueryRef":  "Opened Month",
+                                                                                            "active":  true
+                                                                                        }
+                                                                                    ]
+                                                                },
+                                                    "Rows":  {
+                                                                 "projections":  [
+                                                                                     {
+                                                                                         "field":  {
+                                                                                                       "Column":  {
+                                                                                                                      "Expression":  {
+                                                                                                                                         "SourceRef":  {
+                                                                                                                                                           "Entity":  "ProductivityStaff"
+                                                                                                                                                       }
+                                                                                                                                     },
+                                                                                                                      "Property":  "EmployeeName"
+                                                                                                                  }
+                                                                                                   },
+                                                                                         "queryRef":  "ProductivityStaff.EmployeeName",
+                                                                                         "nativeQueryRef":  "EmployeeName",
+                                                                                         "active":  true
+                                                                                     }
+                                                                                 ]
+                                                             },
+                                                    "Values":  {
+                                                                   "projections":  [
+                                                                                       {
+                                                                                           "field":  {
+                                                                                                         "Measure":  {
+                                                                                                                         "Expression":  {
+                                                                                                                                            "SourceRef":  {
+                                                                                                                                                              "Entity":  "ProductivityStaff"
+                                                                                                                                                          }
+                                                                                                                                        },
+                                                                                                                         "Property":  "Tickets Assigned (90d)"
+                                                                                                                     }
+                                                                                                     },
+                                                                                           "queryRef":  "ProductivityStaff.Tickets Assigned (90d)",
+                                                                                           "nativeQueryRef":  "Tickets Assigned (90d)",
+                                                                                           "displayName":  "Assigned"
+                                                                                       },
+                                                                                       {
+                                                                                           "field":  {
+                                                                                                         "Measure":  {
+                                                                                                                         "Expression":  {
+                                                                                                                                            "SourceRef":  {
+                                                                                                                                                              "Entity":  "ProductivityStaff"
+                                                                                                                                                          }
+                                                                                                                                        },
+                                                                                                                         "Property":  "Tickets Closed (90d)"
+                                                                                                                     }
+                                                                                                     },
+                                                                                           "queryRef":  "ProductivityStaff.Tickets Closed (90d)",
+                                                                                           "nativeQueryRef":  "Tickets Closed (90d)",
+                                                                                           "displayName":  "Closed"
+                                                                                       },
+                                                                                       {
+                                                                                           "field":  {
+                                                                                                         "Measure":  {
+                                                                                                                         "Expression":  {
+                                                                                                                                            "SourceRef":  {
+                                                                                                                                                              "Entity":  "ProductivityStaff"
+                                                                                                                                                          }
+                                                                                                                                        },
+                                                                                                                         "Property":  "Reopen Rate (90d)"
+                                                                                                                     }
+                                                                                                     },
+                                                                                           "queryRef":  "ProductivityStaff.Reopen Rate (90d)",
+                                                                                           "nativeQueryRef":  "Reopen Rate (90d)",
+                                                                                           "displayName":  "Reopen %"
+                                                                                       },
+                                                                                       {
+                                                                                           "field":  {
+                                                                                                         "Measure":  {
+                                                                                                                         "Expression":  {
+                                                                                                                                            "SourceRef":  {
+                                                                                                                                                              "Entity":  "ProductivityStaff"
+                                                                                                                                                          }
+                                                                                                                                        },
+                                                                                                                         "Property":  "Time to Complete Hours (90d)"
+                                                                                                                     }
+                                                                                                     },
+                                                                                           "queryRef":  "ProductivityStaff.Time to Complete Hours (90d)",
+                                                                                           "nativeQueryRef":  "Time to Complete Hours (90d)",
+                                                                                           "displayName":  "Time to Complete (Hrs)"
+                                                                                       },
+                                                                                       {
+                                                                                           "field":  {
+                                                                                                         "Measure":  {
+                                                                                                                         "Expression":  {
+                                                                                                                                            "SourceRef":  {
+                                                                                                                                                              "Entity":  "ProductivityStaff"
+                                                                                                                                                          }
+                                                                                                                                        },
+                                                                                                                         "Property":  "Share of Tickets Worked (90d)"
+                                                                                                                     }
+                                                                                                     },
+                                                                                           "queryRef":  "ProductivityStaff.Share of Tickets Worked (90d)",
+                                                                                           "nativeQueryRef":  "Share of Tickets Worked (90d)",
+                                                                                           "displayName":  "Share of Workload"
+                                                                                       },
+                                                                                       {
+                                                                                           "field":  {
+                                                                                                         "Measure":  {
+                                                                                                                         "Expression":  {
+                                                                                                                                            "SourceRef":  {
+                                                                                                                                                              "Entity":  "ProductivityStaff"
+                                                                                                                                                          }
+                                                                                                                                        },
+                                                                                                                         "Property":  "Share of Tickets Completed (90d)"
+                                                                                                                     }
+                                                                                                     },
+                                                                                           "queryRef":  "ProductivityStaff.Share of Tickets Completed (90d)",
+                                                                                           "nativeQueryRef":  "Share of Tickets Completed (90d)",
+                                                                                           "displayName":  "Share of Workload Completed"
+                                                                                       }
+                                                                                   ]
+                                                               }
+                                                },
+                                 "sortDefinition":  {
+                                                        "sort":  [
+                                                                     {
+                                                                         "field":  {
+                                                                                       "Column":  {
+                                                                                                      "Expression":  {
+                                                                                                                         "SourceRef":  {
+                                                                                                                                           "Entity":  "ProductivityStaff"
+                                                                                                                                       }
+                                                                                                                     },
+                                                                                                      "Property":  "SortOrder"
+                                                                                                  }
+                                                                                   },
+                                                                         "direction":  "Ascending"
+                                                                     }
+                                                                 ],
+                                                        "isDefaultSort":  true
+                                                    }
+                             },
+                   "objects":  {
+                                   "rowHeaders":  [
+                                                      {
+                                                          "properties":  {
+                                                                             "fontSize":  {
+                                                                                              "expr":  {
+                                                                                                           "Literal":  {
+                                                                                                                           "Value":  "10D"
+                                                                                                                       }
+                                                                                                       }
+                                                                                          }
+                                                                         }
+                                                      }
+                                                  ],
+                                   "columnHeaders":  [
+                                                         {
+                                                             "properties":  {
+                                                                                "fontSize":  {
+                                                                                                 "expr":  {
+                                                                                                              "Literal":  {
+                                                                                                                              "Value":  "9D"
+                                                                                                                          }
+                                                                                                          }
+                                                                                             },
+                                                                                "autoSizeColumnWidth":  {
+                                                                                                            "expr":  {
+                                                                                                                         "Literal":  {
+                                                                                                                                         "Value":  "true"
+                                                                                                                                     }
+                                                                                                                     }
+                                                                                                        }
+                                                                            }
+                                                         }
+                                                     ],
+                                   "values":  [
+                                                  {
+                                                      "properties":  {
+                                                                         "fontSize":  {
+                                                                                          "expr":  {
+                                                                                                       "Literal":  {
+                                                                                                                       "Value":  "9D"
+                                                                                                                   }
+                                                                                                   }
+                                                                                      }
+                                                                     }
+                                                  },
+                                                  {
+                                                      "properties":  {
+                                                                         "backColor":  {
+                                                                                           "solid":  {
+                                                                                                         "color":  {
+                                                                                                                       "expr":  {
+                                                                                                                                    "Conditional":  {
+                                                                                                                                                        "Cases":  [
+                                                                                                                                                                      {
+                                                                                                                                                                          "Condition":  {
+                                                                                                                                                                                            "Comparison":  {
+                                                                                                                                                                                                               "ComparisonKind":  0,
+                                                                                                                                                                                                               "Left":  {
+                                                                                                                                                                                                                            "Measure":  {
+                                                                                                                                                                                                                                            "Expression":  {
+                                                                                                                                                                                                                                                               "SourceRef":  {
+                                                                                                                                                                                                                                                                                 "Entity":  "ProductivityStaff"
+                                                                                                                                                                                                                                                                             }
+                                                                                                                                                                                                                                                           },
+                                                                                                                                                                                                                                            "Property":  "Tickets Assigned Fill (90d)"
+                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                        },
+                                                                                                                                                                                                               "Right":  {
+                                                                                                                                                                                                                             "Literal":  {
+                                                                                                                                                                                                                                             "Value":  "2L"
+                                                                                                                                                                                                                                         }
+                                                                                                                                                                                                                         }
+                                                                                                                                                                                                           }
+                                                                                                                                                                                        },
+                                                                                                                                                                          "Value":  {
+                                                                                                                                                                                        "Literal":  {
+                                                                                                                                                                                                        "Value":  "\u0027#70AD47\u0027"
+                                                                                                                                                                                                    }
+                                                                                                                                                                                    }
+                                                                                                                                                                      },
+                                                                                                                                                                      {
+                                                                                                                                                                          "Condition":  {
+                                                                                                                                                                                            "Comparison":  {
+                                                                                                                                                                                                               "ComparisonKind":  0,
+                                                                                                                                                                                                               "Left":  {
+                                                                                                                                                                                                                            "Measure":  {
+                                                                                                                                                                                                                                            "Expression":  {
+                                                                                                                                                                                                                                                               "SourceRef":  {
+                                                                                                                                                                                                                                                                                 "Entity":  "ProductivityStaff"
+                                                                                                                                                                                                                                                                             }
+                                                                                                                                                                                                                                                           },
+                                                                                                                                                                                                                                            "Property":  "Tickets Assigned Fill (90d)"
+                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                        },
+                                                                                                                                                                                                               "Right":  {
+                                                                                                                                                                                                                             "Literal":  {
+                                                                                                                                                                                                                                             "Value":  "1L"
+                                                                                                                                                                                                                                         }
+                                                                                                                                                                                                                         }
+                                                                                                                                                                                                           }
+                                                                                                                                                                                        },
+                                                                                                                                                                          "Value":  {
+                                                                                                                                                                                        "Literal":  {
+                                                                                                                                                                                                        "Value":  "\u0027#B3B3B3\u0027"
+                                                                                                                                                                                                    }
+                                                                                                                                                                                    }
+                                                                                                                                                                      }
+                                                                                                                                                                  ]
+                                                                                                                                                    }
+                                                                                                                                }
+                                                                                                                   }
+                                                                                                     }
+                                                                                       }
+                                                                     },
+                                                      "selector":  {
+                                                                       "data":  [
+                                                                                    {
+                                                                                        "dataViewWildcard":  {
+                                                                                                                 "matchingOption":  1
+                                                                                                             }
+                                                                                    }
+                                                                                ],
+                                                                       "metadata":  "ProductivityStaff.Tickets Assigned (90d)"
+                                                                   }
+                                                  },
+                                                  {
+                                                      "properties":  {
+                                                                         "backColor":  {
+                                                                                           "solid":  {
+                                                                                                         "color":  {
+                                                                                                                       "expr":  {
+                                                                                                                                    "Conditional":  {
+                                                                                                                                                        "Cases":  [
+                                                                                                                                                                      {
+                                                                                                                                                                          "Condition":  {
+                                                                                                                                                                                            "Comparison":  {
+                                                                                                                                                                                                               "ComparisonKind":  0,
+                                                                                                                                                                                                               "Left":  {
+                                                                                                                                                                                                                            "Measure":  {
+                                                                                                                                                                                                                                            "Expression":  {
+                                                                                                                                                                                                                                                               "SourceRef":  {
+                                                                                                                                                                                                                                                                                 "Entity":  "ProductivityStaff"
+                                                                                                                                                                                                                                                                             }
+                                                                                                                                                                                                                                                           },
+                                                                                                                                                                                                                                            "Property":  "Tickets Closed Fill (90d)"
+                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                        },
+                                                                                                                                                                                                               "Right":  {
+                                                                                                                                                                                                                             "Literal":  {
+                                                                                                                                                                                                                                             "Value":  "2L"
+                                                                                                                                                                                                                                         }
+                                                                                                                                                                                                                         }
+                                                                                                                                                                                                           }
+                                                                                                                                                                                        },
+                                                                                                                                                                          "Value":  {
+                                                                                                                                                                                        "Literal":  {
+                                                                                                                                                                                                        "Value":  "\u0027#70AD47\u0027"
+                                                                                                                                                                                                    }
+                                                                                                                                                                                    }
+                                                                                                                                                                      },
+                                                                                                                                                                      {
+                                                                                                                                                                          "Condition":  {
+                                                                                                                                                                                            "Comparison":  {
+                                                                                                                                                                                                               "ComparisonKind":  0,
+                                                                                                                                                                                                               "Left":  {
+                                                                                                                                                                                                                            "Measure":  {
+                                                                                                                                                                                                                                            "Expression":  {
+                                                                                                                                                                                                                                                               "SourceRef":  {
+                                                                                                                                                                                                                                                                                 "Entity":  "ProductivityStaff"
+                                                                                                                                                                                                                                                                             }
+                                                                                                                                                                                                                                                           },
+                                                                                                                                                                                                                                            "Property":  "Tickets Closed Fill (90d)"
+                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                        },
+                                                                                                                                                                                                               "Right":  {
+                                                                                                                                                                                                                             "Literal":  {
+                                                                                                                                                                                                                                             "Value":  "1L"
+                                                                                                                                                                                                                                         }
+                                                                                                                                                                                                                         }
+                                                                                                                                                                                                           }
+                                                                                                                                                                                        },
+                                                                                                                                                                          "Value":  {
+                                                                                                                                                                                        "Literal":  {
+                                                                                                                                                                                                        "Value":  "\u0027#B3B3B3\u0027"
+                                                                                                                                                                                                    }
+                                                                                                                                                                                    }
+                                                                                                                                                                      }
+                                                                                                                                                                  ]
+                                                                                                                                                    }
+                                                                                                                                }
+                                                                                                                   }
+                                                                                                     }
+                                                                                       }
+                                                                     },
+                                                      "selector":  {
+                                                                       "data":  [
+                                                                                    {
+                                                                                        "dataViewWildcard":  {
+                                                                                                                 "matchingOption":  1
+                                                                                                             }
+                                                                                    }
+                                                                                ],
+                                                                       "metadata":  "ProductivityStaff.Tickets Closed (90d)"
+                                                                   }
+                                                  },
+                                                  {
+                                                      "properties":  {
+                                                                         "backColor":  {
+                                                                                           "solid":  {
+                                                                                                         "color":  {
+                                                                                                                       "expr":  {
+                                                                                                                                    "Conditional":  {
+                                                                                                                                                        "Cases":  [
+                                                                                                                                                                      {
+                                                                                                                                                                          "Condition":  {
+                                                                                                                                                                                            "Comparison":  {
+                                                                                                                                                                                                               "ComparisonKind":  0,
+                                                                                                                                                                                                               "Left":  {
+                                                                                                                                                                                                                            "Measure":  {
+                                                                                                                                                                                                                                            "Expression":  {
+                                                                                                                                                                                                                                                               "SourceRef":  {
+                                                                                                                                                                                                                                                                                 "Entity":  "ProductivityStaff"
+                                                                                                                                                                                                                                                                             }
+                                                                                                                                                                                                                                                           },
+                                                                                                                                                                                                                                            "Property":  "Reopen Rate Fill (90d)"
+                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                        },
+                                                                                                                                                                                                               "Right":  {
+                                                                                                                                                                                                                             "Literal":  {
+                                                                                                                                                                                                                                             "Value":  "2L"
+                                                                                                                                                                                                                                         }
+                                                                                                                                                                                                                         }
+                                                                                                                                                                                                           }
+                                                                                                                                                                                        },
+                                                                                                                                                                          "Value":  {
+                                                                                                                                                                                        "Literal":  {
+                                                                                                                                                                                                        "Value":  "\u0027#B3B3B3\u0027"
+                                                                                                                                                                                                    }
+                                                                                                                                                                                    }
+                                                                                                                                                                      },
+                                                                                                                                                                      {
+                                                                                                                                                                          "Condition":  {
+                                                                                                                                                                                            "Comparison":  {
+                                                                                                                                                                                                               "ComparisonKind":  0,
+                                                                                                                                                                                                               "Left":  {
+                                                                                                                                                                                                                            "Measure":  {
+                                                                                                                                                                                                                                            "Expression":  {
+                                                                                                                                                                                                                                                               "SourceRef":  {
+                                                                                                                                                                                                                                                                                 "Entity":  "ProductivityStaff"
+                                                                                                                                                                                                                                                                             }
+                                                                                                                                                                                                                                                           },
+                                                                                                                                                                                                                                            "Property":  "Reopen Rate Fill (90d)"
+                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                        },
+                                                                                                                                                                                                               "Right":  {
+                                                                                                                                                                                                                             "Literal":  {
+                                                                                                                                                                                                                                             "Value":  "1L"
+                                                                                                                                                                                                                                         }
+                                                                                                                                                                                                                         }
+                                                                                                                                                                                                           }
+                                                                                                                                                                                        },
+                                                                                                                                                                          "Value":  {
+                                                                                                                                                                                        "Literal":  {
+                                                                                                                                                                                                        "Value":  "\u0027#70AD47\u0027"
+                                                                                                                                                                                                    }
+                                                                                                                                                                                    }
+                                                                                                                                                                      }
+                                                                                                                                                                  ]
+                                                                                                                                                    }
+                                                                                                                                }
+                                                                                                                   }
+                                                                                                     }
+                                                                                       }
+                                                                     },
+                                                      "selector":  {
+                                                                       "data":  [
+                                                                                    {
+                                                                                        "dataViewWildcard":  {
+                                                                                                                 "matchingOption":  1
+                                                                                                             }
+                                                                                    }
+                                                                                ],
+                                                                       "metadata":  "ProductivityStaff.Reopen Rate (90d)"
+                                                                   }
+                                                  },
+                                                  {
+                                                      "properties":  {
+                                                                         "backColor":  {
+                                                                                           "solid":  {
+                                                                                                         "color":  {
+                                                                                                                       "expr":  {
+                                                                                                                                    "Conditional":  {
+                                                                                                                                                        "Cases":  [
+                                                                                                                                                                      {
+                                                                                                                                                                          "Condition":  {
+                                                                                                                                                                                            "Comparison":  {
+                                                                                                                                                                                                               "ComparisonKind":  0,
+                                                                                                                                                                                                               "Left":  {
+                                                                                                                                                                                                                            "Measure":  {
+                                                                                                                                                                                                                                            "Expression":  {
+                                                                                                                                                                                                                                                               "SourceRef":  {
+                                                                                                                                                                                                                                                                                 "Entity":  "ProductivityStaff"
+                                                                                                                                                                                                                                                                             }
+                                                                                                                                                                                                                                                           },
+                                                                                                                                                                                                                                            "Property":  "Time to Complete Hours Fill (90d)"
+                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                        },
+                                                                                                                                                                                                               "Right":  {
+                                                                                                                                                                                                                             "Literal":  {
+                                                                                                                                                                                                                                             "Value":  "2L"
+                                                                                                                                                                                                                                         }
+                                                                                                                                                                                                                         }
+                                                                                                                                                                                                           }
+                                                                                                                                                                                        },
+                                                                                                                                                                          "Value":  {
+                                                                                                                                                                                        "Literal":  {
+                                                                                                                                                                                                        "Value":  "\u0027#B3B3B3\u0027"
+                                                                                                                                                                                                    }
+                                                                                                                                                                                    }
+                                                                                                                                                                      },
+                                                                                                                                                                      {
+                                                                                                                                                                          "Condition":  {
+                                                                                                                                                                                            "Comparison":  {
+                                                                                                                                                                                                               "ComparisonKind":  0,
+                                                                                                                                                                                                               "Left":  {
+                                                                                                                                                                                                                            "Measure":  {
+                                                                                                                                                                                                                                            "Expression":  {
+                                                                                                                                                                                                                                                               "SourceRef":  {
+                                                                                                                                                                                                                                                                                 "Entity":  "ProductivityStaff"
+                                                                                                                                                                                                                                                                             }
+                                                                                                                                                                                                                                                           },
+                                                                                                                                                                                                                                            "Property":  "Time to Complete Hours Fill (90d)"
+                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                        },
+                                                                                                                                                                                                               "Right":  {
+                                                                                                                                                                                                                             "Literal":  {
+                                                                                                                                                                                                                                             "Value":  "1L"
+                                                                                                                                                                                                                                         }
+                                                                                                                                                                                                                         }
+                                                                                                                                                                                                           }
+                                                                                                                                                                                        },
+                                                                                                                                                                          "Value":  {
+                                                                                                                                                                                        "Literal":  {
+                                                                                                                                                                                                        "Value":  "\u0027#70AD47\u0027"
+                                                                                                                                                                                                    }
+                                                                                                                                                                                    }
+                                                                                                                                                                      }
+                                                                                                                                                                  ]
+                                                                                                                                                    }
+                                                                                                                                }
+                                                                                                                   }
+                                                                                                     }
+                                                                                       }
+                                                                     },
+                                                      "selector":  {
+                                                                       "data":  [
+                                                                                    {
+                                                                                        "dataViewWildcard":  {
+                                                                                                                 "matchingOption":  1
+                                                                                                             }
+                                                                                    }
+                                                                                ],
+                                                                       "metadata":  "ProductivityStaff.Time to Complete Hours (90d)"
+                                                                   }
+                                                  },
+                                                  {
+                                                      "properties":  {
+                                                                         "backColor":  {
+                                                                                           "solid":  {
+                                                                                                         "color":  {
+                                                                                                                       "expr":  {
+                                                                                                                                    "Conditional":  {
+                                                                                                                                                        "Cases":  [
+                                                                                                                                                                      {
+                                                                                                                                                                          "Condition":  {
+                                                                                                                                                                                            "Comparison":  {
+                                                                                                                                                                                                               "ComparisonKind":  0,
+                                                                                                                                                                                                               "Left":  {
+                                                                                                                                                                                                                            "Measure":  {
+                                                                                                                                                                                                                                            "Expression":  {
+                                                                                                                                                                                                                                                               "SourceRef":  {
+                                                                                                                                                                                                                                                                                 "Entity":  "ProductivityStaff"
+                                                                                                                                                                                                                                                                             }
+                                                                                                                                                                                                                                                           },
+                                                                                                                                                                                                                                            "Property":  "Share of Tickets Worked Fill (90d)"
+                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                        },
+                                                                                                                                                                                                               "Right":  {
+                                                                                                                                                                                                                             "Literal":  {
+                                                                                                                                                                                                                                             "Value":  "2L"
+                                                                                                                                                                                                                                         }
+                                                                                                                                                                                                                         }
+                                                                                                                                                                                                           }
+                                                                                                                                                                                        },
+                                                                                                                                                                          "Value":  {
+                                                                                                                                                                                        "Literal":  {
+                                                                                                                                                                                                        "Value":  "\u0027#70AD47\u0027"
+                                                                                                                                                                                                    }
+                                                                                                                                                                                    }
+                                                                                                                                                                      },
+                                                                                                                                                                      {
+                                                                                                                                                                          "Condition":  {
+                                                                                                                                                                                            "Comparison":  {
+                                                                                                                                                                                                               "ComparisonKind":  0,
+                                                                                                                                                                                                               "Left":  {
+                                                                                                                                                                                                                            "Measure":  {
+                                                                                                                                                                                                                                            "Expression":  {
+                                                                                                                                                                                                                                                               "SourceRef":  {
+                                                                                                                                                                                                                                                                                 "Entity":  "ProductivityStaff"
+                                                                                                                                                                                                                                                                             }
+                                                                                                                                                                                                                                                           },
+                                                                                                                                                                                                                                            "Property":  "Share of Tickets Worked Fill (90d)"
+                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                        },
+                                                                                                                                                                                                               "Right":  {
+                                                                                                                                                                                                                             "Literal":  {
+                                                                                                                                                                                                                                             "Value":  "1L"
+                                                                                                                                                                                                                                         }
+                                                                                                                                                                                                                         }
+                                                                                                                                                                                                           }
+                                                                                                                                                                                        },
+                                                                                                                                                                          "Value":  {
+                                                                                                                                                                                        "Literal":  {
+                                                                                                                                                                                                        "Value":  "\u0027#B3B3B3\u0027"
+                                                                                                                                                                                                    }
+                                                                                                                                                                                    }
+                                                                                                                                                                      }
+                                                                                                                                                                  ]
+                                                                                                                                                    }
+                                                                                                                                }
+                                                                                                                   }
+                                                                                                     }
+                                                                                       }
+                                                                     },
+                                                      "selector":  {
+                                                                       "data":  [
+                                                                                    {
+                                                                                        "dataViewWildcard":  {
+                                                                                                                 "matchingOption":  1
+                                                                                                             }
+                                                                                    }
+                                                                                ],
+                                                                       "metadata":  "ProductivityStaff.Share of Tickets Worked (90d)"
+                                                                   }
+                                                  },
+                                                  {
+                                                      "properties":  {
+                                                                         "backColor":  {
+                                                                                           "solid":  {
+                                                                                                         "color":  {
+                                                                                                                       "expr":  {
+                                                                                                                                    "Conditional":  {
+                                                                                                                                                        "Cases":  [
+                                                                                                                                                                      {
+                                                                                                                                                                          "Condition":  {
+                                                                                                                                                                                            "Comparison":  {
+                                                                                                                                                                                                               "ComparisonKind":  0,
+                                                                                                                                                                                                               "Left":  {
+                                                                                                                                                                                                                            "Measure":  {
+                                                                                                                                                                                                                                            "Expression":  {
+                                                                                                                                                                                                                                                               "SourceRef":  {
+                                                                                                                                                                                                                                                                                 "Entity":  "ProductivityStaff"
+                                                                                                                                                                                                                                                                             }
+                                                                                                                                                                                                                                                           },
+                                                                                                                                                                                                                                            "Property":  "Share of Tickets Completed Fill (90d)"
+                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                        },
+                                                                                                                                                                                                               "Right":  {
+                                                                                                                                                                                                                             "Literal":  {
+                                                                                                                                                                                                                                             "Value":  "2L"
+                                                                                                                                                                                                                                         }
+                                                                                                                                                                                                                         }
+                                                                                                                                                                                                           }
+                                                                                                                                                                                        },
+                                                                                                                                                                          "Value":  {
+                                                                                                                                                                                        "Literal":  {
+                                                                                                                                                                                                        "Value":  "\u0027#70AD47\u0027"
+                                                                                                                                                                                                    }
+                                                                                                                                                                                    }
+                                                                                                                                                                      },
+                                                                                                                                                                      {
+                                                                                                                                                                          "Condition":  {
+                                                                                                                                                                                            "Comparison":  {
+                                                                                                                                                                                                               "ComparisonKind":  0,
+                                                                                                                                                                                                               "Left":  {
+                                                                                                                                                                                                                            "Measure":  {
+                                                                                                                                                                                                                                            "Expression":  {
+                                                                                                                                                                                                                                                               "SourceRef":  {
+                                                                                                                                                                                                                                                                                 "Entity":  "ProductivityStaff"
+                                                                                                                                                                                                                                                                             }
+                                                                                                                                                                                                                                                           },
+                                                                                                                                                                                                                                            "Property":  "Share of Tickets Completed Fill (90d)"
+                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                        },
+                                                                                                                                                                                                               "Right":  {
+                                                                                                                                                                                                                             "Literal":  {
+                                                                                                                                                                                                                                             "Value":  "1L"
+                                                                                                                                                                                                                                         }
+                                                                                                                                                                                                                         }
+                                                                                                                                                                                                           }
+                                                                                                                                                                                        },
+                                                                                                                                                                          "Value":  {
+                                                                                                                                                                                        "Literal":  {
+                                                                                                                                                                                                        "Value":  "\u0027#B3B3B3\u0027"
+                                                                                                                                                                                                    }
+                                                                                                                                                                                    }
+                                                                                                                                                                      }
+                                                                                                                                                                  ]
+                                                                                                                                                    }
+                                                                                                                                }
+                                                                                                                   }
+                                                                                                     }
+                                                                                       }
+                                                                     },
+                                                      "selector":  {
+                                                                       "data":  [
+                                                                                    {
+                                                                                        "dataViewWildcard":  {
+                                                                                                                 "matchingOption":  1
+                                                                                                             }
+                                                                                    }
+                                                                                ],
+                                                                       "metadata":  "ProductivityStaff.Share of Tickets Completed (90d)"
+                                                                   }
+                                                  }
+                                              ],
+                                   "grid":  [
+                                                {
+                                                    "properties":  {
+                                                                       "gridVertical":  {
+                                                                                            "expr":  {
+                                                                                                         "Literal":  {
+                                                                                                                         "Value":  "true"
+                                                                                                                     }
+                                                                                                     }
+                                                                                        },
+                                                                       "gridHorizontal":  {
+                                                                                              "expr":  {
+                                                                                                           "Literal":  {
+                                                                                                                           "Value":  "true"
+                                                                                                                       }
+                                                                                                       }
+                                                                                          }
+                                                                   }
+                                                }
+                                            ]
+                               },
+                   "visualContainerObjects":  {
+                                                  "title":  [
+                                                                {
+                                                                    "properties":  {
+                                                                                       "show":  {
+                                                                                                    "expr":  {
+                                                                                                                 "Literal":  {
+                                                                                                                                 "Value":  "true"
+                                                                                                                             }
+                                                                                                             }
+                                                                                                },
+                                                                                       "text":  {
+                                                                                                    "expr":  {
+                                                                                                                 "Literal":  {
+                                                                                                                                 "Value":  "\u0027Green = better for the measure (high for volume/share; low for reopen \u0026 time to complete)\u0027"
+                                                                                                                             }
+                                                                                                             }
+                                                                                                },
+                                                                                       "fontSize":  {
+                                                                                                        "expr":  {
+                                                                                                                     "Literal":  {
+                                                                                                                                     "Value":  "11D"
+                                                                                                                                 }
+                                                                                                                 }
+                                                                                                    },
+                                                                                       "fontColor":  {
+                                                                                                         "solid":  {
+                                                                                                                       "color":  {
+                                                                                                                                     "expr":  {
+                                                                                                                                                  "Literal":  {
+                                                                                                                                                                  "Value":  "\u0027#01193F\u0027"
+                                                                                                                                                              }
+                                                                                                                                              }
+                                                                                                                                 }
+                                                                                                                   }
+                                                                                                     }
+                                                                                   }
+                                                                }
+                                                            ],
+                                                  "background":  [
+                                                                     {
+                                                                         "properties":  {
+                                                                                            "show":  {
+                                                                                                         "expr":  {
+                                                                                                                      "Literal":  {
+                                                                                                                                      "Value":  "true"
+                                                                                                                                  }
+                                                                                                                  }
+                                                                                                     },
+                                                                                            "color":  {
+                                                                                                          "solid":  {
+                                                                                                                        "color":  {
+                                                                                                                                      "expr":  {
+                                                                                                                                                   "Literal":  {
+                                                                                                                                                                   "Value":  "\u0027#FFFFFF\u0027"
+                                                                                                                                                               }
+                                                                                                                                               }
+                                                                                                                                  }
+                                                                                                                    }
+                                                                                                      }
+                                                                                        }
+                                                                     }
+                                                                 ],
+                                                  "border":  [
+                                                                 {
+                                                                     "properties":  {
+                                                                                        "show":  {
+                                                                                                     "expr":  {
+                                                                                                                  "Literal":  {
+                                                                                                                                  "Value":  "true"
+                                                                                                                              }
+                                                                                                              }
+                                                                                                 },
+                                                                                        "color":  {
+                                                                                                      "solid":  {
+                                                                                                                    "color":  {
+                                                                                                                                  "expr":  {
+                                                                                                                                               "Literal":  {
+                                                                                                                                                               "Value":  "\u0027#E0E0E0\u0027"
+                                                                                                                                                           }
+                                                                                                                                           }
+                                                                                                                              }
+                                                                                                                }
+                                                                                                  },
+                                                                                        "radius":  {
+                                                                                                       "expr":  {
+                                                                                                                    "Literal":  {
+                                                                                                                                    "Value":  "6D"
+                                                                                                                                }
+                                                                                                                }
+                                                                                                   }
+                                                                                    }
+                                                                 }
+                                                             ],
+                                                  "dropShadow":  [
+                                                                     {
+                                                                         "properties":  {
+                                                                                            "show":  {
+                                                                                                         "expr":  {
+                                                                                                                      "Literal":  {
+                                                                                                                                      "Value":  "true"
+                                                                                                                                  }
+                                                                                                                  }
+                                                                                                     }
+                                                                                        }
+                                                                     }
+                                                                 ]
+                                              }
+               },
+    "filterConfig":  {
+                         "filters":  [
+                                         {
+                                             "name":  "4b2b2edb9aa8064f7ced",
+                                             "field":  {
+                                                           "Column":  {
+                                                                          "Expression":  {
+                                                                                             "SourceRef":  {
+                                                                                                               "Entity":  "ProductivityStaff"
+                                                                                                           }
+                                                                                         },
+                                                                          "Property":  "EmployeeName"
+                                                                      }
+                                                       },
+                                             "type":  "Categorical"
+                                         },
+                                         {
+                                             "name":  "2547235d99587ff13a94",
+                                             "field":  {
+                                                           "Column":  {
+                                                                          "Expression":  {
+                                                                                             "SourceRef":  {
+                                                                                                               "Entity":  "incident"
+                                                                                                           }
+                                                                                         },
+                                                                          "Property":  "Opened Month"
+                                                                      }
+                                                       },
+                                             "type":  "Categorical"
+                                         },
+                                         {
+                                             "name":  "7482fa851fefcb050ed7",
+                                             "field":  {
+                                                           "Measure":  {
+                                                                           "Expression":  {
+                                                                                              "SourceRef":  {
+                                                                                                                "Entity":  "ProductivityStaff"
+                                                                                                            }
+                                                                                          },
+                                                                           "Property":  "Tickets Assigned (90d)"
+                                                                       }
+                                                       },
+                                             "type":  "Advanced"
+                                         },
+                                         {
+                                             "name":  "109e3c14b0224f1ba3f7",
+                                             "field":  {
+                                                           "Measure":  {
+                                                                           "Expression":  {
+                                                                                              "SourceRef":  {
+                                                                                                                "Entity":  "ProductivityStaff"
+                                                                                                            }
+                                                                                          },
+                                                                           "Property":  "Tickets Closed (90d)"
+                                                                       }
+                                                       },
+                                             "type":  "Advanced"
+                                         },
+                                         {
+                                             "name":  "e93b83ab02b1f14fb388",
+                                             "field":  {
+                                                           "Measure":  {
+                                                                           "Expression":  {
+                                                                                              "SourceRef":  {
+                                                                                                                "Entity":  "ProductivityStaff"
+                                                                                                            }
+                                                                                          },
+                                                                           "Property":  "Reopen Rate (90d)"
+                                                                       }
+                                                       },
+                                             "type":  "Advanced"
+                                         },
+                                         {
+                                             "name":  "dd7a66048601329d107a",
+                                             "field":  {
+                                                           "Measure":  {
+                                                                           "Expression":  {
+                                                                                              "SourceRef":  {
+                                                                                                                "Entity":  "ProductivityStaff"
+                                                                                                            }
+                                                                                          },
+                                                                           "Property":  "Time to Complete Hours (90d)"
+                                                                       }
+                                                       },
+                                             "type":  "Advanced"
+                                         },
+                                         {
+                                             "name":  "f377493af442d4bdda49",
+                                             "field":  {
+                                                           "Measure":  {
+                                                                           "Expression":  {
+                                                                                              "SourceRef":  {
+                                                                                                                "Entity":  "ProductivityStaff"
+                                                                                                            }
+                                                                                          },
+                                                                           "Property":  "Share of Tickets Worked (90d)"
+                                                                       }
+                                                       },
+                                             "type":  "Advanced"
+                                         },
+                                         {
+                                             "name":  "8026fc764f2f64922ca0",
+                                             "field":  {
+                                                           "Measure":  {
+                                                                           "Expression":  {
+                                                                                              "SourceRef":  {
+                                                                                                                "Entity":  "ProductivityStaff"
+                                                                                                            }
+                                                                                          },
+                                                                           "Property":  "Share of Tickets Completed (90d)"
+                                                                       }
+                                                       },
+                                             "type":  "Advanced"
+                                         }
+                                     ]
+                     }
+}

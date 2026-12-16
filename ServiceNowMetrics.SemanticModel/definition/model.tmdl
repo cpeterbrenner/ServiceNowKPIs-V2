@@ -8,7 +8,7 @@ model Model
 
 annotation __PBI_TimeIntelligenceEnabled = 1
 
-annotation PBI_QueryOrder = ["incident","SLA","ProductivityStaff","RequestedItems","TicketChannel"]
+annotation PBI_QueryOrder = ["incident","SLA","ProductivityStaff","RequestedItems","TicketChannel","AgentPerformanceMetric"]
 
 annotation PBI_ProTooling = ["DevMode"]
 
@@ -27,6 +27,7 @@ ref table LocalDateTable_3c23e55c-6586-4c4d-a7f4-e40564adeaee
 ref table ProductivityStaff
 ref table RequestedItems
 ref table TicketChannel
+ref table AgentPerformanceMetric
 
 ref cultureInfo en-US
 

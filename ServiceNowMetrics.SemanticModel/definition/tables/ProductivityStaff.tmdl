@@ -172,6 +172,446 @@ table ProductivityStaff
 		displayFolder: Productivity
 		lineageTag: f8a3b2c1-0001-4001-8001-000000000003
 
+	measure 'Tickets Assigned (90d)' =
+			VAR WindowStart = TODAY() - 90
+			VAR WindowEnd = TODAY()
+			VAR StaffNames =
+				FILTER(
+					VALUES(ProductivityStaff[EmployeeName]),
+					NOT(ISBLANK(ProductivityStaff[EmployeeName]))
+						&& ProductivityStaff[EmployeeName] <> ""
+						&& ProductivityStaff[EmployeeName] <> "Other"
+				)
+			RETURN
+				IF(
+					ISEMPTY(StaffNames),
+					BLANK(),
+					CALCULATE(
+						COUNTROWS(incident),
+						REMOVEFILTERS(ProductivityStaff),
+						REMOVEFILTERS(incident[assigned_to]),
+						TREATAS(StaffNames, incident[assigned_to]),
+						FILTER(
+							VALUES(incident[opened_at]),
+							incident[opened_at] >= WindowStart
+								&& incident[opened_at] <= WindowEnd
+						)
+					)
+				)
+		formatString: #,0
+		displayFolder: Agent Performance
+		lineageTag: a5f10001-0001-4001-8001-000000000001
+
+	measure 'Tickets Closed (90d)' =
+			VAR WindowStart = TODAY() - 90
+			VAR WindowEnd = TODAY()
+			VAR StaffNames =
+				FILTER(
+					VALUES(ProductivityStaff[EmployeeName]),
+					NOT(ISBLANK(ProductivityStaff[EmployeeName]))
+						&& ProductivityStaff[EmployeeName] <> ""
+						&& ProductivityStaff[EmployeeName] <> "Other"
+				)
+			RETURN
+				IF(
+					ISEMPTY(StaffNames),
+					BLANK(),
+					CALCULATE(
+						COUNTROWS(incident),
+						REMOVEFILTERS(ProductivityStaff),
+						REMOVEFILTERS(incident[assigned_to]),
+						TREATAS(StaffNames, incident[assigned_to]),
+						FILTER(
+							VALUES(incident[opened_at]),
+							incident[opened_at] >= WindowStart
+								&& incident[opened_at] <= WindowEnd
+						),
+						FILTER(
+							incident,
+							(
+								NOT(ISBLANK(incident[resolved_at]))
+									&& incident[resolved_at] >= WindowStart
+									&& incident[resolved_at] <= WindowEnd
+							)
+								|| (
+									NOT(ISBLANK(incident[closed_at]))
+										&& incident[closed_at] >= WindowStart
+										&& incident[closed_at] <= WindowEnd
+								)
+						)
+					)
+				)
+		formatString: #,0
+		displayFolder: Agent Performance
+		lineageTag: a5f10001-0001-4001-8001-000000000002
+
+	measure 'Reopen Rate (90d)' =
+			VAR WindowStart = TODAY() - 90
+			VAR WindowEnd = TODAY()
+			VAR StaffNames =
+				FILTER(
+					VALUES(ProductivityStaff[EmployeeName]),
+					NOT(ISBLANK(ProductivityStaff[EmployeeName]))
+						&& ProductivityStaff[EmployeeName] <> ""
+						&& ProductivityStaff[EmployeeName] <> "Other"
+				)
+			VAR AssignedCount = [Tickets Assigned (90d)]
+			VAR ReopenedCount =
+				IF(
+					ISEMPTY(StaffNames),
+					BLANK(),
+					CALCULATE(
+						COUNTROWS(incident),
+						REMOVEFILTERS(ProductivityStaff),
+						REMOVEFILTERS(incident[assigned_to]),
+						TREATAS(StaffNames, incident[assigned_to]),
+						FILTER(
+							VALUES(incident[opened_at]),
+							incident[opened_at] >= WindowStart
+								&& incident[opened_at] <= WindowEnd
+						),
+						FILTER(
+							incident,
+							COALESCE(incident[reopen_count], 0) > 0
+								|| NOT(ISBLANK(incident[reopened_time]))
+						)
+					)
+				)
+			RETURN
+				DIVIDE(ReopenedCount, AssignedCount)
+		formatString: 0.0%
+		displayFolder: Agent Performance
+		lineageTag: a5f10001-0001-4001-8001-000000000003
+
+	measure 'Time to Complete Hours (90d)' =
+			VAR WindowStart = TODAY() - 90
+			VAR WindowEnd = TODAY()
+			VAR StaffNames =
+				FILTER(
+					VALUES(ProductivityStaff[EmployeeName]),
+					NOT(ISBLANK(ProductivityStaff[EmployeeName]))
+						&& ProductivityStaff[EmployeeName] <> ""
+						&& ProductivityStaff[EmployeeName] <> "Other"
+				)
+			VAR AvgBusinessSeconds =
+				IF(
+					ISEMPTY(StaffNames),
+					BLANK(),
+					CALCULATE(
+						AVERAGE(incident[business_duration]),
+						REMOVEFILTERS(ProductivityStaff),
+						REMOVEFILTERS(incident[assigned_to]),
+						TREATAS(StaffNames, incident[assigned_to]),
+						FILTER(
+							VALUES(incident[opened_at]),
+							incident[opened_at] >= WindowStart
+								&& incident[opened_at] <= WindowEnd
+						),
+						FILTER(
+							incident,
+							(
+								NOT(ISBLANK(incident[resolved_at]))
+									&& incident[resolved_at] >= WindowStart
+									&& incident[resolved_at] <= WindowEnd
+							)
+								|| (
+									NOT(ISBLANK(incident[closed_at]))
+										&& incident[closed_at] >= WindowStart
+										&& incident[closed_at] <= WindowEnd
+								)
+						)
+					)
+				)
+			RETURN
+				DIVIDE(AvgBusinessSeconds, 3600)
+		formatString: #,0.0
+		displayFolder: Agent Performance
+		lineageTag: a5f10001-0001-4001-8001-000000000004
+
+	measure 'Share of Tickets Worked (90d)' =
+			VAR WindowStart = TODAY() - 90
+			VAR WindowEnd = TODAY()
+			VAR StaffNames =
+				FILTER(
+					VALUES(ProductivityStaff[EmployeeName]),
+					NOT(ISBLANK(ProductivityStaff[EmployeeName]))
+						&& ProductivityStaff[EmployeeName] <> ""
+						&& ProductivityStaff[EmployeeName] <> "Other"
+				)
+			VAR AssignedCount = [Tickets Assigned (90d)]
+			VAR AllOpenedInMonth =
+				CALCULATE(
+					COUNTROWS(incident),
+					ALL(ProductivityStaff),
+					ALL(incident[assigned_to]),
+					FILTER(
+						ALL(incident[opened_at]),
+						incident[opened_at] >= WindowStart
+							&& incident[opened_at] <= WindowEnd
+					)
+				)
+			RETURN
+				IF(
+					ISEMPTY(StaffNames),
+					BLANK(),
+					DIVIDE(AssignedCount, AllOpenedInMonth)
+				)
+		formatString: 0.0%
+		displayFolder: Agent Performance
+		lineageTag: a5f10001-0001-4001-8001-000000000005
+
+	measure 'Share of Tickets Completed (90d)' =
+			VAR WindowStart = TODAY() - 90
+			VAR WindowEnd = TODAY()
+			VAR StaffNames =
+				FILTER(
+					VALUES(ProductivityStaff[EmployeeName]),
+					NOT(ISBLANK(ProductivityStaff[EmployeeName]))
+						&& ProductivityStaff[EmployeeName] <> ""
+						&& ProductivityStaff[EmployeeName] <> "Other"
+				)
+			VAR ClosedCount = [Tickets Closed (90d)]
+			VAR AllOpenedInMonth =
+				CALCULATE(
+					COUNTROWS(incident),
+					ALL(ProductivityStaff),
+					ALL(incident[assigned_to]),
+					FILTER(
+						ALL(incident[opened_at]),
+						incident[opened_at] >= WindowStart
+							&& incident[opened_at] <= WindowEnd
+					)
+				)
+			RETURN
+				IF(
+					ISEMPTY(StaffNames),
+					BLANK(),
+					DIVIDE(ClosedCount, AllOpenedInMonth)
+				)
+		formatString: 0.0%
+		displayFolder: Agent Performance
+		lineageTag: a5f10001-0001-4001-8001-000000000006
+
+	measure 'Selected Agent Metric' =
+			VAR Metric = SELECTEDVALUE(AgentPerformanceMetric[MetricName], "Tickets Assigned")
+			RETURN
+				SWITCH(
+					Metric,
+					"Tickets Assigned", [Tickets Assigned (90d)],
+					"Tickets Closed", [Tickets Closed (90d)],
+					"Reopen Rate", [Reopen Rate (90d)],
+					"Time to Complete Hours", [Time to Complete Hours (90d)],
+					"Share of Tickets Worked", [Share of Tickets Worked (90d)],
+					"Share of Tickets Completed", [Share of Tickets Completed (90d)],
+					BLANK()
+				)
+		formatString: #,0.##
+		displayFolder: Agent Performance
+		lineageTag: a5f10001-0001-4001-8001-000000000007
+
+	/// Matrix CF helper (SQLBI MinMax pattern): 2 = column max, 1 = column min, blank otherwise.
+	/// Rebuilds all employee values in the current Opened Month (keeps month, clears staff/assigned_to).
+	measure 'Tickets Assigned Fill (90d)' =
+			VAR MonthFilter = VALUES ( incident[Opened Month] )
+			VAR Vals =
+				CALCULATETABLE (
+					ADDCOLUMNS (
+						FILTER (
+							ALL ( ProductivityStaff[EmployeeName] ),
+							NOT ISBLANK ( ProductivityStaff[EmployeeName] )
+								&& ProductivityStaff[EmployeeName] <> ""
+								&& ProductivityStaff[EmployeeName] <> "Other"
+						),
+						"@Val", [Tickets Assigned (90d)]
+					),
+					REMOVEFILTERS ( ProductivityStaff ),
+					REMOVEFILTERS ( incident[assigned_to] ),
+					MonthFilter
+				)
+			VAR MinValue = MINX ( Vals, [@Val] )
+			VAR MaxValue = MAXX ( Vals, [@Val] )
+			VAR CurrentValue = [Tickets Assigned (90d)]
+			RETURN
+				SWITCH (
+					TRUE (),
+					ISBLANK ( CurrentValue ), BLANK (),
+					ISBLANK ( MaxValue ), BLANK (),
+					CurrentValue = MaxValue && ( ISBLANK ( MinValue ) || CurrentValue <> MinValue ), 2,
+					CurrentValue = MinValue, 1,
+					BLANK ()
+				)
+		formatString: 0
+		displayFolder: Agent Performance
+		lineageTag: a5f10001-0001-4001-8001-000000000011
+
+	measure 'Tickets Closed Fill (90d)' =
+			VAR MonthFilter = VALUES ( incident[Opened Month] )
+			VAR Vals =
+				CALCULATETABLE (
+					ADDCOLUMNS (
+						FILTER (
+							ALL ( ProductivityStaff[EmployeeName] ),
+							NOT ISBLANK ( ProductivityStaff[EmployeeName] )
+								&& ProductivityStaff[EmployeeName] <> ""
+								&& ProductivityStaff[EmployeeName] <> "Other"
+						),
+						"@Val", [Tickets Closed (90d)]
+					),
+					REMOVEFILTERS ( ProductivityStaff ),
+					REMOVEFILTERS ( incident[assigned_to] ),
+					MonthFilter
+				)
+			VAR MinValue = MINX ( Vals, [@Val] )
+			VAR MaxValue = MAXX ( Vals, [@Val] )
+			VAR CurrentValue = [Tickets Closed (90d)]
+			RETURN
+				SWITCH (
+					TRUE (),
+					ISBLANK ( CurrentValue ), BLANK (),
+					ISBLANK ( MaxValue ), BLANK (),
+					CurrentValue = MaxValue && ( ISBLANK ( MinValue ) || CurrentValue <> MinValue ), 2,
+					CurrentValue = MinValue, 1,
+					BLANK ()
+				)
+		formatString: 0
+		displayFolder: Agent Performance
+		lineageTag: a5f10001-0001-4001-8001-000000000012
+
+	measure 'Reopen Rate Fill (90d)' =
+			VAR MonthFilter = VALUES ( incident[Opened Month] )
+			VAR Vals =
+				CALCULATETABLE (
+					ADDCOLUMNS (
+						FILTER (
+							ALL ( ProductivityStaff[EmployeeName] ),
+							NOT ISBLANK ( ProductivityStaff[EmployeeName] )
+								&& ProductivityStaff[EmployeeName] <> ""
+								&& ProductivityStaff[EmployeeName] <> "Other"
+						),
+						"@Val", [Reopen Rate (90d)]
+					),
+					REMOVEFILTERS ( ProductivityStaff ),
+					REMOVEFILTERS ( incident[assigned_to] ),
+					MonthFilter
+				)
+			VAR NonBlankVals = FILTER ( Vals, NOT ISBLANK ( [@Val] ) )
+			VAR NonBlankCount = COUNTROWS ( NonBlankVals )
+			VAR MinValue = MINX ( NonBlankVals, [@Val] )
+			VAR MaxValue = MAXX ( NonBlankVals, [@Val] )
+			VAR CurrentValue = [Reopen Rate (90d)]
+			RETURN
+				SWITCH (
+					TRUE (),
+					ISBLANK ( CurrentValue ), BLANK (),
+					ISBLANK ( NonBlankCount ) || NonBlankCount < 2, BLANK (),
+					ISBLANK ( MaxValue ), BLANK (),
+					CurrentValue = MaxValue && CurrentValue <> MinValue, 2,
+					CurrentValue = MinValue, 1,
+					BLANK ()
+				)
+		formatString: 0
+		displayFolder: Agent Performance
+		lineageTag: a5f10001-0001-4001-8001-000000000013
+
+	measure 'Time to Complete Hours Fill (90d)' =
+			VAR MonthFilter = VALUES ( incident[Opened Month] )
+			VAR Vals =
+				CALCULATETABLE (
+					ADDCOLUMNS (
+						FILTER (
+							ALL ( ProductivityStaff[EmployeeName] ),
+							NOT ISBLANK ( ProductivityStaff[EmployeeName] )
+								&& ProductivityStaff[EmployeeName] <> ""
+								&& ProductivityStaff[EmployeeName] <> "Other"
+						),
+						"@Val", [Time to Complete Hours (90d)]
+					),
+					REMOVEFILTERS ( ProductivityStaff ),
+					REMOVEFILTERS ( incident[assigned_to] ),
+					MonthFilter
+				)
+			VAR MinValue = MINX ( Vals, [@Val] )
+			VAR MaxValue = MAXX ( Vals, [@Val] )
+			VAR CurrentValue = [Time to Complete Hours (90d)]
+			RETURN
+				SWITCH (
+					TRUE (),
+					ISBLANK ( CurrentValue ), BLANK (),
+					ISBLANK ( MaxValue ), BLANK (),
+					CurrentValue = MaxValue && ( ISBLANK ( MinValue ) || CurrentValue <> MinValue ), 2,
+					CurrentValue = MinValue, 1,
+					BLANK ()
+				)
+		formatString: 0
+		displayFolder: Agent Performance
+		lineageTag: a5f10001-0001-4001-8001-000000000014
+
+	measure 'Share of Tickets Worked Fill (90d)' =
+			VAR MonthFilter = VALUES ( incident[Opened Month] )
+			VAR Vals =
+				CALCULATETABLE (
+					ADDCOLUMNS (
+						FILTER (
+							ALL ( ProductivityStaff[EmployeeName] ),
+							NOT ISBLANK ( ProductivityStaff[EmployeeName] )
+								&& ProductivityStaff[EmployeeName] <> ""
+								&& ProductivityStaff[EmployeeName] <> "Other"
+						),
+						"@Val", [Share of Tickets Worked (90d)]
+					),
+					REMOVEFILTERS ( ProductivityStaff ),
+					REMOVEFILTERS ( incident[assigned_to] ),
+					MonthFilter
+				)
+			VAR MinValue = MINX ( Vals, [@Val] )
+			VAR MaxValue = MAXX ( Vals, [@Val] )
+			VAR CurrentValue = [Share of Tickets Worked (90d)]
+			RETURN
+				SWITCH (
+					TRUE (),
+					ISBLANK ( CurrentValue ), BLANK (),
+					ISBLANK ( MaxValue ), BLANK (),
+					CurrentValue = MaxValue && ( ISBLANK ( MinValue ) || CurrentValue <> MinValue ), 2,
+					CurrentValue = MinValue, 1,
+					BLANK ()
+				)
+		formatString: 0
+		displayFolder: Agent Performance
+		lineageTag: a5f10001-0001-4001-8001-000000000015
+
+	measure 'Share of Tickets Completed Fill (90d)' =
+			VAR MonthFilter = VALUES ( incident[Opened Month] )
+			VAR Vals =
+				CALCULATETABLE (
+					ADDCOLUMNS (
+						FILTER (
+							ALL ( ProductivityStaff[EmployeeName] ),
+							NOT ISBLANK ( ProductivityStaff[EmployeeName] )
+								&& ProductivityStaff[EmployeeName] <> ""
+								&& ProductivityStaff[EmployeeName] <> "Other"
+						),
+						"@Val", [Share of Tickets Completed (90d)]
+					),
+					REMOVEFILTERS ( ProductivityStaff ),
+					REMOVEFILTERS ( incident[assigned_to] ),
+					MonthFilter
+				)
+			VAR MinValue = MINX ( Vals, [@Val] )
+			VAR MaxValue = MAXX ( Vals, [@Val] )
+			VAR CurrentValue = [Share of Tickets Completed (90d)]
+			RETURN
+				SWITCH (
+					TRUE (),
+					ISBLANK ( CurrentValue ), BLANK (),
+					ISBLANK ( MaxValue ), BLANK (),
+					CurrentValue = MaxValue && ( ISBLANK ( MinValue ) || CurrentValue <> MinValue ), 2,
+					CurrentValue = MinValue, 1,
+					BLANK ()
+				)
+		formatString: 0
+		displayFolder: Agent Performance
+		lineageTag: a5f10001-0001-4001-8001-000000000016
+
 	column EmployeeName
 		dataType: string
 		lineageTag: a4b8c2d1-6e3f-4a91-b2c8-9d1e5f7a3b05

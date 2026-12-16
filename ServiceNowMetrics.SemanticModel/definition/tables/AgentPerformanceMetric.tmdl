@@ -1,0 +1,39 @@
+table AgentPerformanceMetric
+	lineageTag: a5f10002-0001-4001-8001-000000000010
+
+	column MetricName
+		dataType: string
+		lineageTag: a5f10002-0001-4001-8001-000000000011
+		summarizeBy: none
+		sourceColumn: MetricName
+		sortByColumn: SortOrder
+
+		annotation SummarizationSetBy = Automatic
+
+	column SortOrder
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a5f10002-0001-4001-8001-000000000012
+		summarizeBy: sum
+		sourceColumn: SortOrder
+
+		annotation SummarizationSetBy = Automatic
+
+	partition AgentPerformanceMetric = m
+		mode: import
+		source =
+				let
+					Source = #table(
+						type table [MetricName = text, SortOrder = Int64.Type],
+						{
+							{"Tickets Assigned", 1},
+							{"Tickets Closed", 2},
+							{"Reopen Rate", 3},
+							{"Time to Complete Hours", 4},
+							{"Share of Tickets Worked", 5},
+							{"Share of Tickets Completed", 6}
+						}
+					)
+				in
+					Source
