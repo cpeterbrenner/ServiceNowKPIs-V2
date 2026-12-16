@@ -9,7 +9,7 @@
         "properties": {
           "paragraphs": [{
             "textRuns": [{
-              "value": "Agent Performance — Rolling 90 Days",
+              "value": "Agent Performance — Rolling 90 Days (Employee × Open Month)",
               "textStyle": { "fontFamily": "Segoe UI Semibold", "fontSize": "18pt", "color": "#FFFFFF" }
             }],
             "horizontalTextAlignment": "left"
