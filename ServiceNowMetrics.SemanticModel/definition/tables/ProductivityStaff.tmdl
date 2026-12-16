@@ -175,16 +175,22 @@ table ProductivityStaff
 	measure 'Tickets Assigned (90d)' =
 			VAR WindowStart = TODAY() - 90
 			VAR WindowEnd = TODAY()
-			VAR StaffName = SELECTEDVALUE(ProductivityStaff[EmployeeName])
+			VAR StaffNames =
+				FILTER(
+					VALUES(ProductivityStaff[EmployeeName]),
+					NOT(ISBLANK(ProductivityStaff[EmployeeName]))
+						&& ProductivityStaff[EmployeeName] <> ""
+						&& ProductivityStaff[EmployeeName] <> "Other"
+				)
 			RETURN
 				IF(
-					ISBLANK(StaffName) || StaffName = "" || StaffName = "Other",
+					ISEMPTY(StaffNames),
 					BLANK(),
 					CALCULATE(
 						COUNTROWS(incident),
 						REMOVEFILTERS(ProductivityStaff),
 						REMOVEFILTERS(incident[assigned_to]),
-						TREATAS({StaffName}, incident[assigned_to]),
+						TREATAS(StaffNames, incident[assigned_to]),
 						FILTER(
 							VALUES(incident[opened_at]),
 							incident[opened_at] >= WindowStart
@@ -199,16 +205,22 @@ table ProductivityStaff
 	measure 'Tickets Closed (90d)' =
 			VAR WindowStart = TODAY() - 90
 			VAR WindowEnd = TODAY()
-			VAR StaffName = SELECTEDVALUE(ProductivityStaff[EmployeeName])
+			VAR StaffNames =
+				FILTER(
+					VALUES(ProductivityStaff[EmployeeName]),
+					NOT(ISBLANK(ProductivityStaff[EmployeeName]))
+						&& ProductivityStaff[EmployeeName] <> ""
+						&& ProductivityStaff[EmployeeName] <> "Other"
+				)
 			RETURN
 				IF(
-					ISBLANK(StaffName) || StaffName = "" || StaffName = "Other",
+					ISEMPTY(StaffNames),
 					BLANK(),
 					CALCULATE(
 						COUNTROWS(incident),
 						REMOVEFILTERS(ProductivityStaff),
 						REMOVEFILTERS(incident[assigned_to]),
-						TREATAS({StaffName}, incident[assigned_to]),
+						TREATAS(StaffNames, incident[assigned_to]),
 						FILTER(
 							VALUES(incident[opened_at]),
 							incident[opened_at] >= WindowStart
@@ -236,17 +248,23 @@ table ProductivityStaff
 	measure 'Reopen Rate (90d)' =
 			VAR WindowStart = TODAY() - 90
 			VAR WindowEnd = TODAY()
-			VAR StaffName = SELECTEDVALUE(ProductivityStaff[EmployeeName])
+			VAR StaffNames =
+				FILTER(
+					VALUES(ProductivityStaff[EmployeeName]),
+					NOT(ISBLANK(ProductivityStaff[EmployeeName]))
+						&& ProductivityStaff[EmployeeName] <> ""
+						&& ProductivityStaff[EmployeeName] <> "Other"
+				)
 			VAR AssignedCount = [Tickets Assigned (90d)]
 			VAR ReopenedCount =
 				IF(
-					ISBLANK(StaffName) || StaffName = "" || StaffName = "Other",
+					ISEMPTY(StaffNames),
 					BLANK(),
 					CALCULATE(
 						COUNTROWS(incident),
 						REMOVEFILTERS(ProductivityStaff),
 						REMOVEFILTERS(incident[assigned_to]),
-						TREATAS({StaffName}, incident[assigned_to]),
+						TREATAS(StaffNames, incident[assigned_to]),
 						FILTER(
 							VALUES(incident[opened_at]),
 							incident[opened_at] >= WindowStart
@@ -268,16 +286,22 @@ table ProductivityStaff
 	measure 'Time to Complete Hours (90d)' =
 			VAR WindowStart = TODAY() - 90
 			VAR WindowEnd = TODAY()
-			VAR StaffName = SELECTEDVALUE(ProductivityStaff[EmployeeName])
+			VAR StaffNames =
+				FILTER(
+					VALUES(ProductivityStaff[EmployeeName]),
+					NOT(ISBLANK(ProductivityStaff[EmployeeName]))
+						&& ProductivityStaff[EmployeeName] <> ""
+						&& ProductivityStaff[EmployeeName] <> "Other"
+				)
 			VAR AvgBusinessSeconds =
 				IF(
-					ISBLANK(StaffName) || StaffName = "" || StaffName = "Other",
+					ISEMPTY(StaffNames),
 					BLANK(),
 					CALCULATE(
 						AVERAGE(incident[business_duration]),
 						REMOVEFILTERS(ProductivityStaff),
 						REMOVEFILTERS(incident[assigned_to]),
-						TREATAS({StaffName}, incident[assigned_to]),
+						TREATAS(StaffNames, incident[assigned_to]),
 						FILTER(
 							VALUES(incident[opened_at]),
 							incident[opened_at] >= WindowStart
@@ -307,7 +331,13 @@ table ProductivityStaff
 	measure 'Share of Tickets Worked (90d)' =
 			VAR WindowStart = TODAY() - 90
 			VAR WindowEnd = TODAY()
-			VAR StaffName = SELECTEDVALUE(ProductivityStaff[EmployeeName])
+			VAR StaffNames =
+				FILTER(
+					VALUES(ProductivityStaff[EmployeeName]),
+					NOT(ISBLANK(ProductivityStaff[EmployeeName]))
+						&& ProductivityStaff[EmployeeName] <> ""
+						&& ProductivityStaff[EmployeeName] <> "Other"
+				)
 			VAR AssignedCount = [Tickets Assigned (90d)]
 			VAR AllOpenedInMonth =
 				CALCULATE(
@@ -322,7 +352,7 @@ table ProductivityStaff
 				)
 			RETURN
 				IF(
-					ISBLANK(StaffName) || StaffName = "" || StaffName = "Other",
+					ISEMPTY(StaffNames),
 					BLANK(),
 					DIVIDE(AssignedCount, AllOpenedInMonth)
 				)
@@ -333,7 +363,13 @@ table ProductivityStaff
 	measure 'Share of Tickets Completed (90d)' =
 			VAR WindowStart = TODAY() - 90
 			VAR WindowEnd = TODAY()
-			VAR StaffName = SELECTEDVALUE(ProductivityStaff[EmployeeName])
+			VAR StaffNames =
+				FILTER(
+					VALUES(ProductivityStaff[EmployeeName]),
+					NOT(ISBLANK(ProductivityStaff[EmployeeName]))
+						&& ProductivityStaff[EmployeeName] <> ""
+						&& ProductivityStaff[EmployeeName] <> "Other"
+				)
 			VAR ClosedCount = [Tickets Closed (90d)]
 			VAR AllOpenedInMonth =
 				CALCULATE(
@@ -348,13 +384,30 @@ table ProductivityStaff
 				)
 			RETURN
 				IF(
-					ISBLANK(StaffName) || StaffName = "" || StaffName = "Other",
+					ISEMPTY(StaffNames),
 					BLANK(),
 					DIVIDE(ClosedCount, AllOpenedInMonth)
 				)
 		formatString: 0.0%
 		displayFolder: Agent Performance
 		lineageTag: a5f10001-0001-4001-8001-000000000006
+
+	measure 'Selected Agent Metric' =
+			VAR Metric = SELECTEDVALUE(AgentPerformanceMetric[MetricName], "Tickets Assigned")
+			RETURN
+				SWITCH(
+					Metric,
+					"Tickets Assigned", [Tickets Assigned (90d)],
+					"Tickets Closed", [Tickets Closed (90d)],
+					"Reopen Rate", [Reopen Rate (90d)],
+					"Time to Complete Hours", [Time to Complete Hours (90d)],
+					"Share of Tickets Worked", [Share of Tickets Worked (90d)],
+					"Share of Tickets Completed", [Share of Tickets Completed (90d)],
+					BLANK()
+				)
+		formatString: #,0.##
+		displayFolder: Agent Performance
+		lineageTag: a5f10001-0001-4001-8001-000000000007
 
 	column EmployeeName
 		dataType: string

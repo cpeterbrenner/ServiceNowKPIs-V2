@@ -1,0 +1,47 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.10.0/schema.json",
+  "name": "metricSlicer",
+  "position": { "x": 16, "y": 386, "z": 5001, "height": 314, "width": 200, "tabOrder": 5001 },
+  "visual": {
+    "visualType": "slicer",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [{
+            "field": { "Column": { "Expression": { "SourceRef": { "Entity": "AgentPerformanceMetric" } }, "Property": "MetricName" } },
+            "queryRef": "AgentPerformanceMetric.MetricName",
+            "nativeQueryRef": "MetricName",
+            "active": true
+          }]
+        }
+      }
+    },
+    "objects": {
+      "data": [{ "properties": { "mode": { "expr": { "Literal": { "Value": "'Single'" } } } } }],
+      "general": [{ "properties": { "orientation": { "expr": { "Literal": { "Value": "0D" } } } } }],
+      "header": [{
+        "properties": {
+          "text": { "expr": { "Literal": { "Value": "'Trend Metric'" } } },
+          "fontColor": { "solid": { "color": { "expr": { "Literal": { "Value": "'#01193F'" } } } } },
+          "bold": { "expr": { "Literal": { "Value": "true" } } }
+        }
+      }]
+    },
+    "visualContainerObjects": {
+      "title": [{ "properties": { "show": { "expr": { "Literal": { "Value": "false" } } } } }],
+      "background": [{
+        "properties": {
+          "show": { "expr": { "Literal": { "Value": "true" } } },
+          "color": { "solid": { "color": { "expr": { "Literal": { "Value": "'#FFFFFF'" } } } } }
+        }
+      }],
+      "border": [{
+        "properties": {
+          "show": { "expr": { "Literal": { "Value": "true" } } },
+          "color": { "solid": { "color": { "expr": { "Literal": { "Value": "'#E0E0E0'" } } } } },
+          "radius": { "expr": { "Literal": { "Value": "6D" } } }
+        }
+      }]
+    }
+  }
+}
