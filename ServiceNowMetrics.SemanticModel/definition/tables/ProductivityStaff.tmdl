@@ -392,6 +392,121 @@ table ProductivityStaff
 		displayFolder: Agent Performance
 		lineageTag: a5f10001-0001-4001-8001-000000000006
 
+	/// Cell fill for Agent Performance matrix: highest = green, lowest = grey (per open-month column).
+	measure 'Tickets Assigned Fill (90d)' =
+			VAR Cur = [Tickets Assigned (90d)]
+			VAR Staff = ALLSELECTED ( ProductivityStaff[EmployeeName] )
+			VAR Mx = MAXX ( Staff, [Tickets Assigned (90d)] )
+			VAR Mn = MINX ( Staff, [Tickets Assigned (90d)] )
+			RETURN
+				IF (
+					ISBLANK ( Cur ),
+					BLANK (),
+					SWITCH (
+						TRUE (),
+						Cur = Mx, "#70AD47",
+						Cur = Mn, "#B3B3B3",
+						BLANK ()
+					)
+				)
+		displayFolder: Agent Performance
+		lineageTag: a5f10001-0001-4001-8001-000000000011
+
+	measure 'Tickets Closed Fill (90d)' =
+			VAR Cur = [Tickets Closed (90d)]
+			VAR Staff = ALLSELECTED ( ProductivityStaff[EmployeeName] )
+			VAR Mx = MAXX ( Staff, [Tickets Closed (90d)] )
+			VAR Mn = MINX ( Staff, [Tickets Closed (90d)] )
+			RETURN
+				IF (
+					ISBLANK ( Cur ),
+					BLANK (),
+					SWITCH (
+						TRUE (),
+						Cur = Mx, "#70AD47",
+						Cur = Mn, "#B3B3B3",
+						BLANK ()
+					)
+				)
+		displayFolder: Agent Performance
+		lineageTag: a5f10001-0001-4001-8001-000000000012
+
+	measure 'Reopen Rate Fill (90d)' =
+			VAR Cur = [Reopen Rate (90d)]
+			VAR Staff = ALLSELECTED ( ProductivityStaff[EmployeeName] )
+			VAR Mx = MAXX ( Staff, [Reopen Rate (90d)] )
+			VAR Mn = MINX ( Staff, [Reopen Rate (90d)] )
+			RETURN
+				IF (
+					ISBLANK ( Cur ),
+					BLANK (),
+					SWITCH (
+						TRUE (),
+						Cur = Mx, "#70AD47",
+						Cur = Mn, "#B3B3B3",
+						BLANK ()
+					)
+				)
+		displayFolder: Agent Performance
+		lineageTag: a5f10001-0001-4001-8001-000000000013
+
+	measure 'Time to Complete Hours Fill (90d)' =
+			VAR Cur = [Time to Complete Hours (90d)]
+			VAR Staff = ALLSELECTED ( ProductivityStaff[EmployeeName] )
+			VAR Mx = MAXX ( Staff, [Time to Complete Hours (90d)] )
+			VAR Mn = MINX ( Staff, [Time to Complete Hours (90d)] )
+			RETURN
+				IF (
+					ISBLANK ( Cur ),
+					BLANK (),
+					SWITCH (
+						TRUE (),
+						Cur = Mx, "#70AD47",
+						Cur = Mn, "#B3B3B3",
+						BLANK ()
+					)
+				)
+		displayFolder: Agent Performance
+		lineageTag: a5f10001-0001-4001-8001-000000000014
+
+	measure 'Share of Tickets Worked Fill (90d)' =
+			VAR Cur = [Share of Tickets Worked (90d)]
+			VAR Staff = ALLSELECTED ( ProductivityStaff[EmployeeName] )
+			VAR Mx = MAXX ( Staff, [Share of Tickets Worked (90d)] )
+			VAR Mn = MINX ( Staff, [Share of Tickets Worked (90d)] )
+			RETURN
+				IF (
+					ISBLANK ( Cur ),
+					BLANK (),
+					SWITCH (
+						TRUE (),
+						Cur = Mx, "#70AD47",
+						Cur = Mn, "#B3B3B3",
+						BLANK ()
+					)
+				)
+		displayFolder: Agent Performance
+		lineageTag: a5f10001-0001-4001-8001-000000000015
+
+	measure 'Share of Tickets Completed Fill (90d)' =
+			VAR Cur = [Share of Tickets Completed (90d)]
+			VAR Staff = ALLSELECTED ( ProductivityStaff[EmployeeName] )
+			VAR Mx = MAXX ( Staff, [Share of Tickets Completed (90d)] )
+			VAR Mn = MINX ( Staff, [Share of Tickets Completed (90d)] )
+			RETURN
+				IF (
+					ISBLANK ( Cur ),
+					BLANK (),
+					SWITCH (
+						TRUE (),
+						Cur = Mx, "#70AD47",
+						Cur = Mn, "#B3B3B3",
+						BLANK ()
+					)
+				)
+		displayFolder: Agent Performance
+		lineageTag: a5f10001-0001-4001-8001-000000000016
+
 	measure 'Selected Agent Metric' =
 			VAR Metric = SELECTEDVALUE(AgentPerformanceMetric[MetricName], "Tickets Assigned")
 			RETURN
