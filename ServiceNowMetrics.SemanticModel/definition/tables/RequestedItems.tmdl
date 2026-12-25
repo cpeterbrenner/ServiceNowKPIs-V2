@@ -554,12 +554,13 @@ table RequestedItems
 				  #"Kept export columns" = Table.SelectColumns(#"Added missing columns", ExpectedColumns),
 				  ExistingTypeMap = List.Select(TypeMap, each List.Contains(Table.ColumnNames(#"Kept export columns"), _{0})),
 				  #"Changed column type" = Table.TransformColumnTypes(#"Kept export columns", ExistingTypeMap),
-				  #"Excluded Guest Guest" = Table.SelectRows(#"Changed column type", each [opened_by] <> "Guest Guest"),
+				  #"Kept Guest Or Bsp New Hire" = Table.SelectRows(#"Changed column type", each [opened_by] <> "Guest Guest" or Text.Contains(Text.From(if [short_description] = null then "" else [short_description]), "BSP New Hire Equipment Request", Comparer.OrdinalIgnoreCase)),
 				  WorkplaceStaff = {"Stephanie Lawler", "Marcus Menasce", "Horacio Rodriguez", "Jor-el Taylor", "Jose Gallegos Sanchez", "Billy Staton", "Rodney Woodson"},
-				  #"Kept Workplace Staff Or Unassigned" = Table.SelectRows(#"Excluded Guest Guest", each [assigned_to] = null or [assigned_to] = "" or List.Contains(WorkplaceStaff, [assigned_to])),
-				  #"Excluded BSI Companies" = Table.SelectRows(#"Kept Workplace Staff Or Unassigned", each [company] = null or [company] = "" or not Text.Contains(Text.Upper(Text.From([company])), "BSI"))
+				  #"Kept Workplace Staff Or Unassigned" = Table.SelectRows(#"Kept Guest Or Bsp New Hire", each [assigned_to] = null or [assigned_to] = "" or List.Contains(WorkplaceStaff, [assigned_to])),
+				  ExcludedCompanyContains = {"M.C.F. EQUIPMENT", "LENWORTH BUILDING SERVICES", "NEX INDUSTRIES SUPPLIES", "DOCK & DOOR HOLDING", "MAR-LIN DISTRIBUTING", "SDA SALES US", "J. H. ENTERPRISES"},
+				  #"Excluded Restricted Companies" = Table.SelectRows(#"Kept Workplace Staff Or Unassigned", each [company] = null or [company] = "" or (not Text.StartsWith(Text.Upper(Text.From([company])), "BSI") and not List.AnyTrue(List.Transform(ExcludedCompanyContains, (fragment) => Text.Contains(Text.Upper(Text.From([company])), fragment)))))
 				in
-				  #"Excluded BSI Companies"
+				  #"Excluded Restricted Companies"
 
 	annotation PBI_ResultType = Table
 
