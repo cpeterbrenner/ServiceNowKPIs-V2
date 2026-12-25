@@ -3,9 +3,9 @@
     One-time / rebuild initial load: CSV files in Data/ -> Delta Lake + Parquet.
 
 .DESCRIPTION
-    Reads existing Data\incident.csv and Data\sc_req_item.csv, filters out
-    Guest Guest, writes Delta tables under Data\delta\, and publishes
-    Data\incident.parquet and Data\sc_req_item.parquet for Power BI.
+    Reads existing Data\incident.csv and Data\sc_req_item.csv, applies the
+    opened-by and company extract filters, writes Delta tables under Data\delta\,
+    and publishes Data\incident.parquet and Data\sc_req_item.parquet for Power BI.
 
 .EXAMPLE
     .\Initialize-ServiceNowParquet.ps1

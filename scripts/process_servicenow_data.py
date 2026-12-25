@@ -11,7 +11,9 @@ daily   : Upsert rows from a staging CSV into Delta by `number` (update if
           present, insert if new), refresh the Parquet snapshot, then archive
           the staging CSV under Data/archive/.
 
-Guest Guest rows (opened_by) are excluded in both modes.
+Guest Guest rows (opened_by) are excluded unless short_description contains
+BSP New Hire Equipment Request. Company must be blank, or the name must not
+start with BSI and must not contain the excluded company fragments below.
 """
 
 from __future__ import annotations
@@ -52,6 +54,17 @@ DATETIME_COLS = {
     "sys_updated_on",
 }
 BOOL_COLS = {"active", "u_time_reported"}
+BSP_NEW_HIRE_SHORT_DESCRIPTION = "bsp new hire equipment request"
+EXCLUDE_COMPANY_STARTSWITH = "bsi"
+EXCLUDE_COMPANY_CONTAINS = (
+    "m.c.f. equipment",
+    "lenworth building services",
+    "nex industries supplies",
+    "dock & door holding",
+    "mar-lin distributing",
+    "sda sales us",
+    "j. h. enterprises",
+)
 INT_COLS = {
     "calendar_duration",
     "business_duration",
@@ -66,6 +79,51 @@ INT_COLS = {
 
 def _log(msg: str) -> None:
     print(msg, flush=True)
+
+
+def _cell_text(value: object) -> str:
+    if value is None or (isinstance(value, float) and pd.isna(value)):
+        return ""
+    text = str(value).strip()
+    if text.lower() in {"", "nan", "<na>", "none"}:
+        return ""
+    return text
+
+
+def company_allowed(company: object) -> bool:
+    name = _cell_text(company)
+    if not name:
+        return True
+    lowered = name.lower()
+    if lowered.startswith(EXCLUDE_COMPANY_STARTSWITH):
+        return False
+    return not any(fragment in lowered for fragment in EXCLUDE_COMPANY_CONTAINS)
+
+
+def opened_by_allowed(opened_by: object, short_description: object) -> bool:
+    if _cell_text(opened_by) != "Guest Guest":
+        return True
+    return BSP_NEW_HIRE_SHORT_DESCRIPTION in _cell_text(short_description).lower()
+
+
+def apply_extract_filters(df: pd.DataFrame, source_name: str) -> pd.DataFrame:
+    before = len(df)
+    if "opened_by" in df.columns:
+        short_desc = df["short_description"] if "short_description" in df.columns else ""
+        if isinstance(short_desc, str):
+            keep_opened = df["opened_by"].map(lambda value: opened_by_allowed(value, short_desc))
+        else:
+            keep_opened = [
+                opened_by_allowed(opened_by, desc)
+                for opened_by, desc in zip(df["opened_by"], short_desc, strict=False)
+            ]
+        df = df[keep_opened].copy()
+    if "company" in df.columns:
+        df = df[df["company"].map(company_allowed)].copy()
+    dropped = before - len(df)
+    if dropped:
+        _log(f"  Filtered {dropped} row(s) by opened_by/company rules from {source_name}")
+    return df
 
 
 def read_csv(path: Path) -> pd.DataFrame:
@@ -87,12 +145,7 @@ def read_csv(path: Path) -> pd.DataFrame:
     if "number" not in df.columns:
         raise ValueError(f"CSV is missing required 'number' column: {path}")
 
-    if "opened_by" in df.columns:
-        before = len(df)
-        df = df[df["opened_by"].astype(str).str.strip() != "Guest Guest"].copy()
-        dropped = before - len(df)
-        if dropped:
-            _log(f"  Filtered {dropped} Guest Guest row(s) from {path.name}")
+    df = apply_extract_filters(df, path.name)
 
     # Normalize blank cells to pandas NA for typed columns.
     for col in df.columns:
@@ -149,6 +202,7 @@ def write_parquet_snapshot(df: pd.DataFrame, parquet_path: Path) -> None:
 def publish_snapshot_from_delta(delta_path: Path, parquet_path: Path) -> int:
     dt = DeltaTable(str(delta_path))
     df = dt.to_pandas(engine="datafusion")
+    df = apply_extract_filters(df, parquet_path.name)
     write_parquet_snapshot(df, parquet_path)
     return len(df)
 
