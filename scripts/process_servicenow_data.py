@@ -5,15 +5,20 @@ snapshots for Power BI Desktop.
 
 Modes
 -----
-initial : Build/replace Delta tables from CSV files already in Data/
-          (incident.csv, sc_req_item.csv), then write Parquet snapshots.
-daily   : Upsert rows from a staging CSV into Delta by `number` (update if
-          present, insert if new), refresh the Parquet snapshot, then archive
-          the staging CSV under Data/archive/.
+initial             : Build/replace Delta tables from CSV files already in Data/
+                      (incident.csv, sc_req_item.csv), then write Parquet snapshots.
+full                : Rebuild a Delta table from a Full extract CSV, publish its
+                      Parquet snapshot, then archive the staging CSV under Data/archive/.
+daily               : Upsert rows from a staging CSV (plus optional active-ticket
+                      reconciliation CSVs) into Delta by `number`, refresh the
+                      Parquet snapshot, then archive staging CSVs under Data/archive/.
+list-missing-active : Print currently-active ticket numbers in Delta/Parquet that
+                      were not present in the freshly downloaded staging CSV.
 
-Guest Guest rows (opened_by) are excluded unless short_description contains
-BSP New Hire Equipment Request. Company must be blank, or the name must not
-start with BSI and must not contain the excluded company fragments below.
+Published Parquet snapshots keep only rows matching the assignment group,
+tracked staff (or blank assigned_to), Guest/BSP New Hire exception, and company
+exclusion rules. Reconciled/updated rows that moved outside those rules are
+still updated in Delta so stale snapshots are dropped on publish.
 """
 
 from __future__ import annotations
@@ -21,11 +26,13 @@ from __future__ import annotations
 import argparse
 import shutil
 import sys
+from collections.abc import Iterable
 from datetime import datetime
 from pathlib import Path
 
 import pandas as pd
 import pyarrow as pa
+import pyarrow.compute as pc
 from deltalake import DeltaTable, write_deltalake
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -54,6 +61,16 @@ DATETIME_COLS = {
     "sys_updated_on",
 }
 BOOL_COLS = {"active", "u_time_reported"}
+DEFAULT_ASSIGNMENT_GROUP = "AAES - North America - User IT Workplace"
+DEFAULT_WORKPLACE_STAFF = (
+    "Stephanie Lawler",
+    "Marcus Menasce",
+    "Horacio Rodriguez",
+    "Jor-el Taylor",
+    "Jose Gallegos Sanchez",
+    "Billy Staton",
+    "Rodney Woodson",
+)
 BSP_NEW_HIRE_SHORT_DESCRIPTION = "bsp new hire equipment request"
 EXCLUDE_COMPANY_STARTSWITH = "bsi"
 EXCLUDE_COMPANY_CONTAINS = (
@@ -90,6 +107,11 @@ def _cell_text(value: object) -> str:
     return text
 
 
+def _normalize_staff_set(allowed_staff: Iterable[str] | None) -> set[str]:
+    source = DEFAULT_WORKPLACE_STAFF if allowed_staff is None else allowed_staff
+    return {name.strip().lower() for name in source if name and name.strip()}
+
+
 def company_allowed(company: object) -> bool:
     name = _cell_text(company)
     if not name:
@@ -106,27 +128,92 @@ def opened_by_allowed(opened_by: object, short_description: object) -> bool:
     return BSP_NEW_HIRE_SHORT_DESCRIPTION in _cell_text(short_description).lower()
 
 
-def apply_extract_filters(df: pd.DataFrame, source_name: str) -> pd.DataFrame:
-    before = len(df)
+def assignment_group_allowed(
+    assignment_group: object,
+    allowed_group: str | None = DEFAULT_ASSIGNMENT_GROUP,
+) -> bool:
+    if not allowed_group or not allowed_group.strip():
+        return True
+    return _cell_text(assignment_group).lower() == allowed_group.strip().lower()
+
+
+def assigned_to_allowed(
+    assigned_to: object,
+    allowed_staff: Iterable[str] | None = None,
+) -> bool:
+    name = _cell_text(assigned_to)
+    if not name:
+        return True
+    return name.lower() in _normalize_staff_set(allowed_staff)
+
+
+def extract_filter_mask(
+    df: pd.DataFrame,
+    *,
+    allowed_group: str | None = DEFAULT_ASSIGNMENT_GROUP,
+    allowed_staff: Iterable[str] | None = None,
+) -> pd.Series:
+    mask = pd.Series(True, index=df.index, dtype=bool)
     if "opened_by" in df.columns:
         short_desc = df["short_description"] if "short_description" in df.columns else ""
         if isinstance(short_desc, str):
             keep_opened = df["opened_by"].map(lambda value: opened_by_allowed(value, short_desc))
         else:
-            keep_opened = [
-                opened_by_allowed(opened_by, desc)
-                for opened_by, desc in zip(df["opened_by"], short_desc, strict=False)
-            ]
-        df = df[keep_opened].copy()
+            keep_opened = pd.Series(
+                [
+                    opened_by_allowed(opened_by, desc)
+                    for opened_by, desc in zip(df["opened_by"], short_desc, strict=False)
+                ],
+                index=df.index,
+                dtype=bool,
+            )
+        mask &= keep_opened
     if "company" in df.columns:
-        df = df[df["company"].map(company_allowed)].copy()
-    dropped = before - len(df)
-    if dropped:
-        _log(f"  Filtered {dropped} row(s) by opened_by/company rules from {source_name}")
-    return df
+        mask &= df["company"].map(company_allowed)
+    if "assignment_group" in df.columns and allowed_group:
+        mask &= df["assignment_group"].map(
+            lambda value: assignment_group_allowed(value, allowed_group)
+        )
+    if "assigned_to" in df.columns:
+        staff_set = _normalize_staff_set(allowed_staff)
+        mask &= df["assigned_to"].map(
+            lambda value: (not _cell_text(value)) or (_cell_text(value).lower() in staff_set)
+        )
+    return mask
 
 
-def read_csv(path: Path) -> pd.DataFrame:
+def apply_extract_filters(
+    df: pd.DataFrame,
+    source_name: str,
+    *,
+    allowed_group: str | None = DEFAULT_ASSIGNMENT_GROUP,
+    allowed_staff: Iterable[str] | None = None,
+    quiet: bool = False,
+) -> pd.DataFrame:
+    before = len(df)
+    mask = extract_filter_mask(
+        df,
+        allowed_group=allowed_group,
+        allowed_staff=allowed_staff,
+    )
+    filtered = df[mask].copy()
+    dropped = before - len(filtered)
+    if dropped and not quiet:
+        _log(
+            f"  Filtered {dropped} row(s) by extract rules "
+            f"(group/staff/opened_by/company) from {source_name}"
+        )
+    return filtered
+
+
+def read_csv(
+    path: Path,
+    *,
+    apply_filters: bool = True,
+    allowed_group: str | None = DEFAULT_ASSIGNMENT_GROUP,
+    allowed_staff: Iterable[str] | None = None,
+    quiet: bool = False,
+) -> pd.DataFrame:
     if not path.is_file():
         raise FileNotFoundError(f"CSV not found: {path}")
 
@@ -136,7 +223,8 @@ def read_csv(path: Path) -> pd.DataFrame:
     for encoding in ("utf-8-sig", "utf-8", "cp1252", "latin-1"):
         try:
             df = pd.read_csv(path, dtype=str, keep_default_na=False, encoding=encoding)
-            _log(f"  Read {path.name} with encoding={encoding}")
+            if not quiet:
+                _log(f"  Read {path.name} with encoding={encoding}")
             break
         except UnicodeDecodeError as exc:
             last_error = exc
@@ -145,7 +233,14 @@ def read_csv(path: Path) -> pd.DataFrame:
     if "number" not in df.columns:
         raise ValueError(f"CSV is missing required 'number' column: {path}")
 
-    df = apply_extract_filters(df, path.name)
+    if apply_filters:
+        df = apply_extract_filters(
+            df,
+            path.name,
+            allowed_group=allowed_group,
+            allowed_staff=allowed_staff,
+            quiet=quiet,
+        )
 
     # Normalize blank cells to pandas NA for typed columns.
     for col in df.columns:
@@ -182,14 +277,37 @@ def read_csv(path: Path) -> pd.DataFrame:
     # Drop duplicate numbers within the batch (keep last).
     dupes = df.duplicated(subset=["number"], keep="last").sum()
     if dupes:
-        _log(f"  Dropped {dupes} duplicate number(s) within batch (kept last)")
+        if not quiet:
+            _log(f"  Dropped {dupes} duplicate number(s) within batch (kept last)")
         df = df.drop_duplicates(subset=["number"], keep="last")
 
     return df.reset_index(drop=True)
 
 
-def dataframe_to_arrow(df: pd.DataFrame) -> pa.Table:
-    return pa.Table.from_pandas(df, preserve_index=False)
+def dataframe_to_arrow(
+    df: pd.DataFrame,
+    target_schema: pa.Schema | None = None,
+) -> pa.Table:
+    table = pa.Table.from_pandas(df, preserve_index=False)
+    if target_schema is None:
+        return table
+
+    arrays: list[pa.Array | pa.ChunkedArray] = []
+    num_rows = table.num_rows
+    for field in target_schema:
+        if field.name in table.column_names:
+            col = table[field.name]
+            if col.type != field.type:
+                if pa.types.is_null(col.type):
+                    col = pa.nulls(num_rows, type=field.type)
+                elif pa.types.is_timestamp(field.type) and pa.types.is_timestamp(col.type):
+                    col = pc.cast(col, field.type, safe=False)
+                else:
+                    col = pc.cast(col, field.type, safe=False)
+            arrays.append(col)
+        else:
+            arrays.append(pa.nulls(num_rows, type=field.type))
+    return pa.Table.from_arrays(arrays, schema=target_schema)
 
 
 def write_parquet_snapshot(df: pd.DataFrame, parquet_path: Path) -> None:
@@ -199,22 +317,126 @@ def write_parquet_snapshot(df: pd.DataFrame, parquet_path: Path) -> None:
     tmp.replace(parquet_path)
 
 
-def publish_snapshot_from_delta(delta_path: Path, parquet_path: Path) -> int:
+def publish_snapshot_from_delta(
+    delta_path: Path,
+    parquet_path: Path,
+    *,
+    allowed_group: str | None = DEFAULT_ASSIGNMENT_GROUP,
+    allowed_staff: Iterable[str] | None = None,
+) -> int:
     dt = DeltaTable(str(delta_path))
     df = dt.to_pandas(engine="datafusion")
-    df = apply_extract_filters(df, parquet_path.name)
+    df = apply_extract_filters(
+        df,
+        parquet_path.name,
+        allowed_group=allowed_group,
+        allowed_staff=allowed_staff,
+    )
     write_parquet_snapshot(df, parquet_path)
     return len(df)
 
 
-def initial_load(table_key: str, data_dir: Path) -> None:
+def _merge_update_matched(dt: DeltaTable, df: pd.DataFrame) -> None:
+    if len(df) == 0:
+        return
+    target_schema = pa.schema(dt.schema().to_arrow())
+    source = dataframe_to_arrow(df, target_schema=target_schema)
+    (
+        dt.merge(
+            source=source,
+            predicate="target.number = source.number",
+            source_alias="source",
+            target_alias="target",
+        )
+        .when_matched_update_all()
+        .execute()
+    )
+
+
+def _merge_upsert(dt: DeltaTable, df: pd.DataFrame) -> None:
+    if len(df) == 0:
+        return
+    target_schema = pa.schema(dt.schema().to_arrow())
+    source = dataframe_to_arrow(df, target_schema=target_schema)
+    (
+        dt.merge(
+            source=source,
+            predicate="target.number = source.number",
+            source_alias="source",
+            target_alias="target",
+        )
+        .when_matched_update_all()
+        .when_not_matched_insert_all()
+        .execute()
+    )
+
+
+def list_missing_active_numbers(
+    table_key: str,
+    data_dir: Path,
+    csv_path: Path | None = None,
+    *,
+    allowed_group: str | None = DEFAULT_ASSIGNMENT_GROUP,
+    allowed_staff: Iterable[str] | None = None,
+) -> list[str]:
     meta = TABLES[table_key]
-    csv_path = data_dir / meta["csv_name"]
     delta_path = data_dir / meta["delta_dir"]
     parquet_path = data_dir / meta["parquet_name"]
 
-    _log(f"[{table_key}] Initial load from {csv_path}")
-    df = read_csv(csv_path)
+    if DeltaTable.is_deltatable(str(delta_path)):
+        df = DeltaTable(str(delta_path)).to_pandas(engine="datafusion")
+    elif parquet_path.is_file():
+        df = pd.read_parquet(parquet_path)
+    else:
+        return []
+
+    df = apply_extract_filters(
+        df,
+        table_key,
+        allowed_group=allowed_group,
+        allowed_staff=allowed_staff,
+        quiet=True,
+    )
+    if "active" not in df.columns or "number" not in df.columns:
+        return []
+
+    active_df = df[df["active"].fillna(False).astype(bool)]
+    active_numbers = {
+        _cell_text(num) for num in active_df["number"] if _cell_text(num)
+    }
+    if not active_numbers:
+        return []
+
+    present_numbers: set[str] = set()
+    if csv_path is not None and csv_path.is_file():
+        incoming = read_csv(csv_path, apply_filters=False, quiet=True)
+        present_numbers = set(incoming["number"].tolist())
+
+    return sorted(active_numbers - present_numbers)
+
+
+def initial_load(
+    table_key: str,
+    data_dir: Path,
+    csv_path: Path | None = None,
+    *,
+    archive_staging: bool = False,
+    allowed_group: str | None = DEFAULT_ASSIGNMENT_GROUP,
+    allowed_staff: Iterable[str] | None = None,
+) -> None:
+    meta = TABLES[table_key]
+    staging = Path(csv_path) if csv_path else data_dir / meta["csv_name"]
+    delta_path = data_dir / meta["delta_dir"]
+    parquet_path = data_dir / meta["parquet_name"]
+
+    label = "Full rebuild" if archive_staging else "Initial load"
+    _log(f"[{table_key}] {label} from {staging}")
+    df = read_csv(
+        staging,
+        apply_filters=True,
+        allowed_group=allowed_group,
+        allowed_staff=allowed_staff,
+    )
     _log(f"  Rows after filters: {len(df)}")
 
     if delta_path.exists():
@@ -227,8 +449,24 @@ def initial_load(table_key: str, data_dir: Path) -> None:
     _log(f"  Wrote Delta -> {delta_path}")
     _log(f"  Wrote Parquet snapshot -> {parquet_path}")
 
+    if archive_staging:
+        archive_dir = data_dir / "archive"
+        archive_dir.mkdir(parents=True, exist_ok=True)
+        stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        archive_path = archive_dir / f"{table_key}_full_{stamp}.csv"
+        shutil.move(str(staging), str(archive_path))
+        _log(f"  Archived staging CSV -> {archive_path}")
 
-def daily_upsert(table_key: str, data_dir: Path, csv_path: Path | None = None) -> None:
+
+def daily_upsert(
+    table_key: str,
+    data_dir: Path,
+    csv_path: Path | None = None,
+    reconcile_csvs: list[Path] | None = None,
+    *,
+    allowed_group: str | None = DEFAULT_ASSIGNMENT_GROUP,
+    allowed_staff: Iterable[str] | None = None,
+) -> None:
     meta = TABLES[table_key]
     staging = Path(csv_path) if csv_path else data_dir / meta["csv_name"]
     delta_path = data_dir / meta["delta_dir"]
@@ -236,32 +474,57 @@ def daily_upsert(table_key: str, data_dir: Path, csv_path: Path | None = None) -
     archive_dir = data_dir / "archive"
 
     _log(f"[{table_key}] Daily upsert from {staging}")
-    incoming = read_csv(staging)
-    _log(f"  Incoming rows after filters: {len(incoming)}")
+    raw_incoming = read_csv(staging, apply_filters=False)
+    allowed_mask = extract_filter_mask(
+        raw_incoming,
+        allowed_group=allowed_group,
+        allowed_staff=allowed_staff,
+    )
+    incoming_allowed = raw_incoming[allowed_mask].copy()
+    incoming_disallowed = raw_incoming[~allowed_mask].copy()
+    _log(
+        f"  Incoming rows: {len(incoming_allowed)} allowed, "
+        f"{len(incoming_disallowed)} outside extract rules"
+    )
 
     if not DeltaTable.is_deltatable(str(delta_path)):
         _log("  Delta table missing; running initial load semantics for this table")
         if delta_path.exists():
             shutil.rmtree(delta_path)
         delta_path.mkdir(parents=True, exist_ok=True)
-        write_deltalake(str(delta_path), dataframe_to_arrow(incoming), mode="overwrite")
+        write_deltalake(
+            str(delta_path),
+            dataframe_to_arrow(incoming_allowed),
+            mode="overwrite",
+        )
     else:
         dt = DeltaTable(str(delta_path))
-        source = dataframe_to_arrow(incoming)
-        (
-            dt.merge(
-                source=source,
-                predicate="target.number = source.number",
-                source_alias="source",
-                target_alias="target",
+        if len(incoming_allowed):
+            _merge_upsert(dt, incoming_allowed)
+            _log("  Merge complete (matched update / not-matched insert)")
+        if len(incoming_disallowed):
+            _merge_update_matched(dt, incoming_disallowed)
+            _log(
+                f"  Updated matched Delta rows that moved outside extract rules "
+                f"({len(incoming_disallowed)} candidate(s))"
             )
-            .when_matched_update_all()
-            .when_not_matched_insert_all()
-            .execute()
-        )
-        _log("  Merge complete (matched update / not-matched insert)")
 
-    total = publish_snapshot_from_delta(delta_path, parquet_path)
+        for idx, rec_path in enumerate(reconcile_csvs or [], start=1):
+            rec_file = Path(rec_path)
+            _log(f"[{table_key}] Reconciling active tickets from {rec_file}")
+            rec_df = read_csv(rec_file, apply_filters=False)
+            if len(rec_df):
+                _merge_update_matched(dt, rec_df)
+                _log(f"  Reconciled {len(rec_df)} active ticket(s) in Delta")
+            else:
+                _log("  Reconciliation CSV contained 0 rows")
+
+    total = publish_snapshot_from_delta(
+        delta_path,
+        parquet_path,
+        allowed_group=allowed_group,
+        allowed_staff=allowed_staff,
+    )
     _log(f"  Parquet snapshot refreshed ({total} rows) -> {parquet_path}")
 
     archive_dir.mkdir(parents=True, exist_ok=True)
@@ -270,14 +533,25 @@ def daily_upsert(table_key: str, data_dir: Path, csv_path: Path | None = None) -
     shutil.move(str(staging), str(archive_path))
     _log(f"  Archived staging CSV -> {archive_path}")
 
+    for idx, rec_path in enumerate(reconcile_csvs or [], start=1):
+        rec_file = Path(rec_path)
+        if rec_file.is_file():
+            rec_archive = archive_dir / f"{table_key}_reconcile_{stamp}_{idx}.csv"
+            shutil.move(str(rec_file), str(rec_archive))
+            _log(f"  Archived reconciliation CSV -> {rec_archive}")
+
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--mode",
-        choices=("initial", "daily"),
+        choices=("initial", "full", "daily", "list-missing-active"),
         required=True,
-        help="initial: build from Data CSVs; daily: upsert staging CSV then archive",
+        help=(
+            "initial: build from Data CSVs; full: rebuild Delta from Full extract and archive; "
+            "daily: upsert staging CSV (+ optional reconcile CSVs) then archive; "
+            "list-missing-active: print active ticket numbers missing from --csv"
+        ),
     )
     parser.add_argument(
         "--table",
@@ -295,7 +569,25 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--csv",
         type=Path,
         default=None,
-        help="Optional explicit staging CSV path (daily mode, single --table only)",
+        help="Optional explicit staging CSV path (single --table only)",
+    )
+    parser.add_argument(
+        "--reconcile-csv",
+        action="append",
+        type=Path,
+        default=[],
+        help="Optional active-ticket reconciliation CSV path(s) (daily mode, single --table only)",
+    )
+    parser.add_argument(
+        "--assignment-group",
+        default=DEFAULT_ASSIGNMENT_GROUP,
+        help=f"Allowed assignment_group name (default: {DEFAULT_ASSIGNMENT_GROUP})",
+    )
+    parser.add_argument(
+        "--assigned-to",
+        action="append",
+        default=None,
+        help="Allowed assigned_to staff name (repeatable; defaults to Workplace staff list)",
     )
     return parser.parse_args(argv)
 
@@ -305,17 +597,56 @@ def main(argv: list[str] | None = None) -> int:
     data_dir = args.data_dir.resolve()
     data_dir.mkdir(parents=True, exist_ok=True)
 
+    if args.mode == "list-missing-active":
+        if args.table == "all":
+            raise SystemExit("--mode list-missing-active requires a single --table")
+        missing = list_missing_active_numbers(
+            args.table,
+            data_dir,
+            csv_path=args.csv,
+            allowed_group=args.assignment_group,
+            allowed_staff=args.assigned_to,
+        )
+        for number in missing:
+            print(number)
+        return 0
+
     if args.csv and args.table == "all":
         raise SystemExit("--csv requires a single --table (incident or sc_req_item)")
+    if args.reconcile_csv and args.table == "all":
+        raise SystemExit("--reconcile-csv requires a single --table (incident or sc_req_item)")
 
     tables = list(TABLES) if args.table == "all" else [args.table]
     _log(f"Mode={args.mode} tables={tables} data_dir={data_dir}")
 
     for key in tables:
         if args.mode == "initial":
-            initial_load(key, data_dir)
+            initial_load(
+                key,
+                data_dir,
+                csv_path=args.csv,
+                archive_staging=False,
+                allowed_group=args.assignment_group,
+                allowed_staff=args.assigned_to,
+            )
+        elif args.mode == "full":
+            initial_load(
+                key,
+                data_dir,
+                csv_path=args.csv,
+                archive_staging=True,
+                allowed_group=args.assignment_group,
+                allowed_staff=args.assigned_to,
+            )
         else:
-            daily_upsert(key, data_dir, csv_path=args.csv)
+            daily_upsert(
+                key,
+                data_dir,
+                csv_path=args.csv,
+                reconcile_csvs=args.reconcile_csv,
+                allowed_group=args.assignment_group,
+                allowed_staff=args.assigned_to,
+            )
 
     _log("Done.")
     return 0

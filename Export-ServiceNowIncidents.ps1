@@ -165,49 +165,18 @@ if (-not (Test-Path $DownloadDir)) {
 }
 
 $downloadsFolder = Join-Path $env:USERPROFILE 'Downloads'
-$before = @{}
-Get-ChildItem -Path $downloadsFolder -Filter '*.csv' -File -ErrorAction SilentlyContinue |
-    ForEach-Object { $before[$_.FullName] = $true }
-$startTime = Get-Date
+$destination = Join-Path $DownloadDir 'incident.csv'
+$downloaded = Invoke-ServiceNowChromeCsvDownload `
+    -ChromePath $chrome `
+    -ExportUrl $exportUrl `
+    -DownloadsFolder $downloadsFolder `
+    -DestinationPath $destination `
+    -Label "incident export ($Mode)"
 
-Write-Host "Opening incident export in Chrome ($Mode)..."
-Start-Process -FilePath $chrome -ArgumentList $exportUrl
-
-Write-Host 'Waiting for the download to complete...'
-$timeoutSeconds = 600
-$newFile = $null
-
-while (((Get-Date) - $startTime).TotalSeconds -lt $timeoutSeconds) {
-    Start-Sleep -Seconds 2
-
-    $inProgress = Get-ChildItem -Path $downloadsFolder -Filter '*.crdownload' -File -ErrorAction SilentlyContinue
-    if ($inProgress) { continue }
-
-    $candidate = Get-ChildItem -Path $downloadsFolder -Filter '*.csv' -File -ErrorAction SilentlyContinue |
-        Where-Object { -not $before.ContainsKey($_.FullName) -and $_.LastWriteTime -ge $startTime } |
-        Sort-Object LastWriteTime -Descending |
-        Select-Object -First 1
-
-    if ($candidate) {
-        $size1 = $candidate.Length
-        Start-Sleep -Seconds 1
-        $size2 = (Get-Item $candidate.FullName).Length
-        if ($size1 -eq $size2) {
-            $newFile = $candidate
-            break
-        }
-    }
-}
-
-if (-not $newFile) {
-    Write-Warning "No new CSV detected in '$downloadsFolder' within $timeoutSeconds seconds."
+if (-not $downloaded) {
     Write-Warning 'If the download is still running, move the file into the Data folder manually and run process_servicenow_data.py.'
     return
 }
-
-$destination = Join-Path $DownloadDir 'incident.csv'
-Move-Item -Path $newFile.FullName -Destination $destination -Force
-Write-Host "Staging CSV saved to $destination"
 
 if ($SkipProcess) {
     Write-Host 'SkipProcess set; not running Delta/Parquet upsert.'
@@ -219,7 +188,53 @@ if (-not (Test-Path $processor)) {
     throw "Processor not found: $processor"
 }
 
-& $PythonExe $processor --mode daily --table incident --data-dir $DownloadDir
+$filterArgs = @('--assignment-group', $AssignmentGroup)
+foreach ($person in $AssignedTo) {
+    $filterArgs += @('--assigned-to', $person)
+}
+
+if ($Mode -eq 'Full') {
+    & $PythonExe $processor --mode full --table incident --data-dir $DownloadDir --csv $destination @filterArgs
+    if ($LASTEXITCODE -ne 0) {
+        throw "process_servicenow_data.py failed with exit code $LASTEXITCODE"
+    }
+    Write-Host 'Incident full extract rebuilt Delta Lake and Parquet snapshot.'
+    return
+}
+
+# Reconcile currently-active tickets in local Delta/Parquet that did not return
+# in the 7-day Daily CSV (e.g. reassigned outside the tracked staff/group or closed).
+$missingActive = @(& $PythonExe $processor --mode list-missing-active --table incident --data-dir $DownloadDir --csv $destination @filterArgs)
+if ($LASTEXITCODE -ne 0) {
+    throw "process_servicenow_data.py (list-missing-active) failed with exit code $LASTEXITCODE"
+}
+$missingActive = @($missingActive | ForEach-Object { "$_".Trim() } | Where-Object { $_ })
+
+$reconcileArgs = @()
+if ($missingActive.Count -gt 0) {
+    Write-Host "Reconciling $($missingActive.Count) active incident(s) not returned in the 7-day export..."
+    $chunkSize = 80
+    $batchIndex = 0
+    for ($i = 0; $i -lt $missingActive.Count; $i += $chunkSize) {
+        $batchIndex++
+        $end = [Math]::Min($i + $chunkSize - 1, $missingActive.Count - 1)
+        $chunk = $missingActive[$i..$end]
+        $reconcileQuery = [uri]::EscapeDataString((Get-ServiceNowReconcileQuery -Numbers $chunk))
+        $reconcileUrl = "$instance/incident_list.do?CSV&sysparm_query=$reconcileQuery&sysparm_fields=$($fields -join ',')"
+        $reconcileDest = Join-Path $DownloadDir "incident_reconcile_$batchIndex.csv"
+        $recFile = Invoke-ServiceNowChromeCsvDownload `
+            -ChromePath $chrome `
+            -ExportUrl $reconcileUrl `
+            -DownloadsFolder $downloadsFolder `
+            -DestinationPath $reconcileDest `
+            -Label "incident active-ticket reconciliation batch $batchIndex ($($chunk.Count) tickets)"
+        if ($recFile) {
+            $reconcileArgs += @('--reconcile-csv', $recFile)
+        }
+    }
+}
+
+& $PythonExe $processor --mode daily --table incident --data-dir $DownloadDir --csv $destination @filterArgs @reconcileArgs
 if ($LASTEXITCODE -ne 0) {
     throw "process_servicenow_data.py failed with exit code $LASTEXITCODE"
 }
